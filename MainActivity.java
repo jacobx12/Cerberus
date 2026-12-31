@@ -33,9 +33,18 @@ public class MainActivity extends sk.jakub.cerberus.MainActivity {
  if(!prefs.contains("tone"))prefs.edit().putInt("tone",p.getBoolean("red",true)?0:1).apply();
  if(prefs.getInt("shape",0)==5)prefs.edit().putInt("shape",0).apply();
  super.onCreate(b);
- live=new LiveVoice(this);
+ live=new LiveVoice(this);if(b==null)receiveShare(getIntent());
  
  getWindow().setSoftInputMode(16);
+ }
+ @Override protected void onNewIntent(Intent incoming){super.onNewIntent(incoming);receiveShare(incoming);}
+ void receiveShare(Intent incoming){
+ if(incoming==null||!Intent.ACTION_SEND.equals(incoming.getAction()))return;
+ String shared=incoming.getStringExtra(Intent.EXTRA_TEXT);if(shared==null)return;
+ String link=Tavily.publicUrl(shared);String id=getSharedPreferences("cerberus",0).getString("currentChat","hlavny");
+ String draft=drafts.getOrDefault(id,"").trim();
+ String value=link.isEmpty()?Team.cap(shared,4000):"Prečítaj a zhrň "+link;
+ drafts.put(id,draft.isEmpty()?value:draft+"\n"+value);tab(1);
  }
  int detail=-1;
  Panel theme;

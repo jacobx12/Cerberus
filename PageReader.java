@@ -22,7 +22,7 @@ class PageReader {
    if(u.getPort()!=-1&&u.getPort()!=443)throw new IllegalArgumentException();
    InetAddress[] addresses=InetAddress.getAllByName(u.getHost());for(InetAddress address:addresses)if(!publicAddress(address))throw new IllegalArgumentException();
    c=(HttpURLConnection)u.toURL().openConnection();c.setInstanceFollowRedirects(false);c.setConnectTimeout(8000);c.setReadTimeout(10000);c.setUseCaches(false);
-   c.setRequestProperty("Accept","text/html,text/plain");c.setRequestProperty("User-Agent","CerberusPageReader/4.0.2");
+   c.setRequestProperty("Accept","text/html,text/plain");c.setRequestProperty("User-Agent","CerberusPageReader/4.0.3");
    r.status=c.getResponseCode();
    if(r.status!=200){r.error="Stránka sa nedá priamo načítať (HTTP "+r.status+"). Presmerovanie môžeš otvoriť v prehliadači.";return r;}
    String type=c.getContentType();if(type==null||!(type.toLowerCase(Locale.ROOT).startsWith("text/html")||type.toLowerCase(Locale.ROOT).startsWith("text/plain"))){r.error="Priame čítanie podporuje iba verejné HTML a textové stránky.";return r;}

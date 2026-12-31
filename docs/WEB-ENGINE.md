@@ -18,3 +18,11 @@ Modely NVIDIA, OpenRouter a ďalšie nemusia mať vlastnú vyhľadávaciu služb
 Výsledky môžu byť limitované upstream vyhľadávačmi. Čítanie odkazov bez Tavily: požiadavka používateľa na konkrétny článok cez Cerberus Reader; číta základný verejný statický HTML alebo text, nevykonáva JavaScript, nenasleduje presmerovanie. Nevstupuje do prihlásených účtov. Priame čítanie nemá platené API, ale spotrebúva internet a zvolený model má vlastné limity. Vyhľadávací server dostáva dopyty používateľa; používaj dôveryhodnú inštanciu. Vlastný index celého webu, viacstupňová verifikácia tvrdení a prehliadač s JavaScriptom nie sú zatiaľ implementované.
 
 Voliteľný prepínač Hlbší prieskum po vyhľadávaní skúsi prečítať až dva nájdené články cez Tavily a doplní text do dôkazov s pôvodnými číslami zdrojov. Potrebuje uložený Tavily kľúč, môže čerpať ďalší kredit a zvyšuje čas odozvy. Pri zlyhaní sa zachovajú úryvky a stav čítania je v podrobnostiach.
+
+## Mobilný režim 4.0.3
+
+Prepínač Mobilný web má prednosť pred SearXNG, Tavily a Google API. Pri textovom webovom dopyte vynechá ďalšie roly a platené zálohy. Bežný chat, správy s fotkami a ďalšie funkcie sa riadia vlastnými nastaveniami. Podrž Web pre ručné hľadanie cez Google aj bez nastaveného API. Odkaz cez Zdieľať sa pripraví v koncepte.
+
+MobileWeb.java súbežne sťahuje päť kanálov BBC cez HTTPS, ukladá ich na päť minút do RAM, triedi podľa dátumu vydania a filtruje články staršie ako sedem dní. Dátum vydania sa môže líšiť od dátumu udalosti. Zdroje sú v angličtine. Zameranie na BBC obmedzuje pokrytie aj nezávislé overovanie. Všeobecné vyhľadávanie využíva existujúce Search.search a posiela dopyt do DuckDuckGo a Wikipédie. Stránky vyžadujúce JavaScript alebo prihlásenie a presmerovania môžu zlyhať. Bez zhrnutia sa zobrazuje pôvodný jazyk. Zhrnutie odošle text a relevantný kontext do OpenRoutera. Pri chybe vráti pôvodné úryvky.
+
+Lokálne testy používajú pripravené RSS vzorky. Na fyzickom telefóne over test správ, podržanie Web, zdieľanie odkazu pri studenom štarte aj otvorenom chate, výpadok siete a chýbajúci kľúč.

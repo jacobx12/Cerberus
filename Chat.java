@@ -76,7 +76,11 @@ class Chat {
  thread.setGravity(48);thread.setPadding(d(10),d(3),d(10),d(16));scroll.addView(thread);scroll.setOnTouchListener((v,e)->{if(e.getAction()==2)follow=false;if(e.getAction()==1)follow=scroll.getScrollY()+scroll.getHeight()>=thread.getHeight()-d(30);return false;});root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
  LinearLayout bar=a.line(false);bar.setBackground(u.box(u.card,28));bar.setPadding(d(5),d(5),d(5),d(5));
  bar.addView(a.icon(3,"Pridať fotku",()->a.runAction("pickPhoto")));
- boolean web=u.p.getBoolean("searchAlways",false);TextView toggle=action("Web","Vyhľadávanie na webe",()->{});toggle.setTextColor(web?u.accent:0xffbab5b5);toggle.setOnClickListener(v->{boolean on=!u.p.getBoolean("searchAlways",false);u.p.edit().putBoolean("searchAlways",on).apply();toggle.setTextColor(on?u.accent:0xffbab5b5);toast(on?"Web zapnutý":"Web vypnutý");});bar.addView(toggle);
+ boolean web=u.p.getBoolean("searchAlways",false);TextView toggle=action("Web","Vyhľadávanie na webe",()->{});toggle.setTextColor(web?u.accent:0xffbab5b5);toggle.setOnClickListener(v->{boolean on=!u.p.getBoolean("searchAlways",false);u.p.edit().putBoolean("searchAlways",on).apply();toggle.setTextColor(on?u.accent:0xffbab5b5);toast(on?"Web zapnutý":"Web vypnutý");});toggle.setOnLongClickListener(v->{
+ EditText query=tools.edit("Čo hľadať na Googli?");query.setText(input.getText().toString());
+ new AlertDialog.Builder(a).setTitle("Google v prehliadači").setMessage("Otvor článok a zvoľ Zdieľať → Cerberus. Pred odoslaním môžeš upraviť otázku.").setView(query).setNegativeButton("Späť",null).setPositiveButton("Otvoriť Google",(dlg,n)->{
+ String q=query.getText().toString().trim();if(Tavily.KEYS.matcher(q).find()){toast("Odstráň API kľúč.");return;}
+ try{a.startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://www.google.com/search?q="+android.net.Uri.encode(q))));}catch(Exception e){toast("Prehliadač sa nepodarilo otvoriť.");}}).show();return true;});bar.addView(toggle);
  input=tools.edit("Správa");input.setSingleLine(false);input.setMaxLines(5);input.setBackground(null);input.setText(a.drafts.getOrDefault(id,""));input.setSelection(input.length());bar.addView(input,new LinearLayout.LayoutParams(0,-2,1));
  TextView stop=action("■","Zastaviť všetko",()->a.stopAll());bar.addView(stop,d(42),d(46));
  View send=a.icon(5,"Mikrofón",()->send(input.getText().toString(),true));send.setBackground(u.box(Panel.mix(u.accent,0xff000000,.15f),26));bar.addView(send);

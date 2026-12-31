@@ -1,16 +1,22 @@
 # Cerberus
 
-Hlasový AI asistent pre Android so slovenským rozhraním. Verzia **4.0.2** podporuje spoločnú prácu viacerých modelov, vyhľadávanie cez Tavily a Google Search a sledovanie času jednotlivých úloh.
+Hlasový AI asistent pre Android so slovenským rozhraním. Verzia **4.0.3** podporuje spoločnú prácu viacerých modelov, vyhľadávanie cez Tavily a Google Search a sledovanie času jednotlivých úloh.
 
 ## Inštalácia
 
-[Stiahnuť testovacie APK 4.0.2](https://raw.githubusercontent.com/jacobx12/Cerberus/main/apk/Cerberus-4.0.2-3D.apk) · [SHA-256](SHA256SUMS)
+[Stiahnuť testovacie APK 4.0.3](https://raw.githubusercontent.com/jacobx12/Cerberus/main/apk/Cerberus-4.0.3-3D.apk) · [SHA-256](SHA256SUMS)
 
-Android 8 alebo novší. Balík `sk.jakub.cerber3d`, kód verzie 32. APK má testovací podpis. Na aktualizáciu existujúcej inštalácie je potrebný rovnaký podpis.
+Android 8 alebo novší. Balík `sk.jakub.cerber3d`, kód verzie 33. APK má testovací podpis. Na aktualizáciu existujúcej inštalácie je potrebný rovnaký podpis.
 
 V nastaveniach **AI a kľúče** zadaj vlastné prístupy. Test modelu overuje chat. Google Search a Tavily majú samostatné testy. Volania môžu čerpať kredit. Voliteľná záloha pošle otázku, kontext a výsledky Tavily do OpenRoutera. Zastavenie zahodí odpoveď, poskytovateľ môže už prijaté volanie účtovať. Čitateľnú zálohu kľúčov nezverejňuj.
 
-## Live Voice a Web Engine (4.0.2)
+## Mobilný web bez PC
+
+V AI a kľúče zapni Mobilný web a otestuj správy. Predvolene je vypnutý kvôli zachovaniu nastavení. Po zapnutí majú textové webové otázky samostatnú cestu. Správy sa filtrujú priamo v telefóne z piatich kanálov BBC. Všeobecné pojmy spracúva DuckDuckGo Instant Answer a Wikipédia. Anglické zdroje nemusia zodpovedať slovenským kľúčovým slovám. Úryvky sú dostupné bez kľúča. Voliteľné zhrnutie používa iba openrouter/free s vlastným kľúčom. Nastavenia bežného chatu a obrázkov zostávajú samostatné.
+
+Podrž Web v chate, potvrď dopyt pre Google a v prehliadači zdieľaj vybraný verejný článok do Cerberusu. Odkaz sa vloží do konceptu. Pred odoslaním ho skontroluj. V mobilnom režime číta článok priamo telefón. Google vyžaduje ručný výber odkazu.
+
+## Live Voice a Web Engine (4.0.3)
 
 - Mikrofón otvorí hlasovú reláciu v aplikácii. Po odpovedi sa automaticky vráti k počúvaniu; STOP ukončí reláciu, hlas aj čakajúcu úlohu. Ťuknutie na mikrofón pri odpovedi preruší reč a začne nový vstup. Pri nízkej dostupnej dôvere zobrazuje kontrolu prepisu; všetky prepisy možno kontrolovať prepínačom.
 - Hlas a jazyk: vypnuteľný Live Voice, voliteľné auto-prerušenie hlasom (experimentálne, iba v popredí, vyžaduje funkčné AEC), voliteľné potvrdenie prepisu. Keď SpeechRecognizer nie je dostupný, využije sa pôvodný systémový dialóg. Android rozpoznávač rozhoduje, kedy je výpoveď skončená. Pri prerušení ozvenou sa začiatok vety môže stratiť.
