@@ -1,0 +1,14 @@
+tc/
+classes/
+dex/
+dist/
+upload/
+unit/out/
+*.class
+*.dex
+*.jks
+*.keystore
+*.idsig
+.env*
+/*.apk
+newdump
