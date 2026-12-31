@@ -17,6 +17,14 @@ public final class LiveVoice {
  LiveVoice(MainActivity a){this.a=a;}
  boolean enabled(){return a.prefs.getBoolean("liveVoice402",true);}
  boolean barge(){return a.prefs.getBoolean("barge402",false);}
+ int retries;
+ boolean monitorWarning;
+ void warnMonitor(){
+  if(!monitorWarning&&session&&foreground&&state()==3){
+   monitorWarning=true;
+   Toast.makeText(a,"Hlasové prerušenie nie je dostupné. Ťukni na mikrofón.",Toast.LENGTH_SHORT).show();
+  }
+ }
  int state(){return (int)a.field("orbState");}
  void resume(){foreground=true;handler.removeCallbacks(tick);handler.post(tick);}
  void pause(){foreground=false;stop();a.field("speakReply",false);handler.removeCallbacks(tick);}
@@ -32,7 +40,7 @@ public final class LiveVoice {
   if(s==2||s==3){a.stopAll();if(!enabled())return;}
   if(!enabled()||!SpeechRecognizer.isRecognitionAvailable(a)){a.runAction("startVoice");return;}
   if(a.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){a.requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO},7);return;}
-  session=true;listen();
+  session=true;retries=0;monitorWarning=false;listen();
  }
  void listen(){
   if(!foreground||!session)return;
@@ -47,7 +55,14 @@ public final class LiveVoice {
     public void onRmsChanged(float v){}
     public void onBufferReceived(byte[] b){}
     public void onEndOfSpeech(){}
-    public void onError(int e){if(!current())return;stop();Toast.makeText(a,"Hlas · "+(e==SpeechRecognizer.ERROR_NO_MATCH||e==SpeechRecognizer.ERROR_SPEECH_TIMEOUT?"nič som nezachytil":"rozpoznávanie zlyhalo ("+e+")")+". Ťukni na mikrofón.",Toast.LENGTH_SHORT).show();a.refreshVoice();}
+    public void onError(int e){if(!current())return;
+     if((e==SpeechRecognizer.ERROR_NO_MATCH||e==SpeechRecognizer.ERROR_SPEECH_TIMEOUT||e==SpeechRecognizer.ERROR_RECOGNIZER_BUSY)&&retries<2){
+      cancelRecognition();partial="";
+      int ticket=++generation;
+      handler.postDelayed(()->{if(session&&foreground&&generation==ticket&&state()==1)listen();},500L*++retries);
+      return;
+     }
+     stop();Toast.makeText(a,"Hlas · "+(e==SpeechRecognizer.ERROR_NO_MATCH||e==SpeechRecognizer.ERROR_SPEECH_TIMEOUT?"nič som nezachytil":"rozpoznávanie zlyhalo ("+e+")")+". Ťukni na mikrofón.",Toast.LENGTH_SHORT).show();a.refreshVoice();}
     public void onPartialResults(Bundle b){if(!current())return;ArrayList<String> words=b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);if(words!=null&&!words.isEmpty())partial=words.get(0);}
     public void onResults(Bundle b){if(!current())return;
      ArrayList<String> words=b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);float[] scores=b.getFloatArray(SpeechRecognizer.CONFIDENCE_SCORES);
@@ -71,7 +86,7 @@ public final class LiveVoice {
   if(normalized.matches("(?:(?:zapni|nastav|prepni na) )?(?:vision|modry rezim|blue mode|cerveny rezim|red mode)")||normalized.matches("(?:rezim |jadro )?(?:humanoid|mozog|orb|galaxia|dna|atom)")){
    session=false;ArrayList<String> spoken=new ArrayList<>();spoken.add(q);a.onActivityResult(11,Activity.RESULT_OK,new Intent().putStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS,spoken));return;
   }
-  awaitReply=true;a.runAction("sendMessage",q,true);a.refreshVoice();
+  retries=0;awaitReply=true;a.runAction("sendMessage",q,true);a.refreshVoice();
  }
  final Runnable tick=new Runnable(){int previous=0;long idle=0;public void run(){
   if(!foreground)return;int s=state();
@@ -85,10 +100,11 @@ public final class LiveVoice {
  }};
  void releaseMonitor(){monitor=false;AudioRecord r=record;if(r!=null)try{r.stop();}catch(Exception ignored){}}
  void startMonitor(){
-  if(!AcousticEchoCanceler.isAvailable()||a.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED)return;
+  if(monitorWarning)return;
+  if(!AcousticEchoCanceler.isAvailable()||a.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){warnMonitor();return;}
   monitor=true;int id=generation;
   listening=new Thread(()->{
-   AudioRecord r=null;AcousticEchoCanceler echo=null;
+   boolean started=false;AudioRecord r=null;AcousticEchoCanceler echo=null;
    try{
     int min=AudioRecord.getMinBufferSize(16000,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT);
     if(min<=0)return;
@@ -96,12 +112,14 @@ public final class LiveVoice {
     if(r.getState()!=AudioRecord.STATE_INITIALIZED)return;
     echo=AcousticEchoCanceler.create(r.getAudioSessionId());if(echo==null||echo.setEnabled(true)!=0||!echo.getEnabled())return;
     if(!monitor)return;record=r;r.startRecording();
+    if(r.getRecordingState()!=AudioRecord.RECORDSTATE_RECORDING)return;
+    started=true;
     short[] samples=new short[320];int count=0,frames=0;
     while(monitor){int n=r.read(samples,0,samples.length);if(n<=0)break;
      double sum=0;for(int j=0;j<n;j++){double x=samples[j]/32768.0;sum+=x*x;}
-     if(++frames>25){count=Math.sqrt(sum/n)>0.045?count+1:Math.max(0,count-2);if(count>=12){handler.post(()->{if(foreground&&session&&id==generation&&state()==3){stopSpeech();a.field("orbState",0);awaitReply=false;handler.postDelayed(()->{if(foreground&&session&&generation==id)listen();},200);}});break;}}
+     if(++frames>12){count=Math.sqrt(sum/n)>0.035?count+1:Math.max(0,count-2);if(count>=9){handler.post(()->{if(foreground&&session&&id==generation&&state()==3){stopSpeech();a.field("orbState",0);awaitReply=false;handler.postDelayed(()->{if(foreground&&session&&generation==id)listen();},200);}});break;}}
     }
-   }catch(Exception ignored){}finally{monitor=false;record=null;if(r!=null){try{r.stop();}catch(Exception ignored){}r.release();}if(echo!=null)echo.release();handler.post(()->{listening=null;retryMonitor=SystemClock.elapsedRealtime()+1500;});}
+   }catch(Exception ignored){}finally{if(!started&&monitor)handler.post(()->{if(id==generation)warnMonitor();});monitor=false;record=null;if(r!=null){try{r.stop();}catch(Exception ignored){}r.release();}if(echo!=null)echo.release();handler.post(()->{listening=null;retryMonitor=SystemClock.elapsedRealtime()+1500;});}
   },"Cerberus-echo");listening.start();
  }
 }
