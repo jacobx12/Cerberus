@@ -73,10 +73,10 @@ public class Online {
  else data=tav?WebEngine.answer(a,p,question,history,context,topic):google(a,topic.force?topic.query:context.isEmpty()?question:"Earlier dialogue for resolving references only. Verify everything afresh.\n"+context+"\nCurrent question: "+question,m);
  data.topic=!topic.root.isEmpty()?topic.root:(Tavily.extract(question)?"":topic.query);
  boolean primary=data.ok();
- if(primary&&!p.getBoolean(MobileWeb.MODE,false)&&p.getBoolean("dualMode",true))collaborate(a,p,question,context+(topic.date.isEmpty()?"":"\nResolved search subject and target event date: "+topic.query),data);
+ if(primary&&!WebEngine.mobileEnabled(p)&&p.getBoolean("dualMode",true))collaborate(a,p,question,context+(topic.date.isEmpty()?"":"\nResolved search subject and target event date: "+topic.query),data);
  if(!primary){
  data.text=!topic.error.isEmpty()?topic.error:data.error+" Aktuálne informácie sa nepodarilo overiť.";if(!tav)data.links.clear();
- if(!p.getBoolean(MobileWeb.MODE,false)&&topic.date.isEmpty()&&topic.error.isEmpty()&&topic.url.isEmpty()&&!Tavily.extract(question)&&!Tavily.KEYS.matcher(question).find()&&data.links.isEmpty()&&p.getBoolean("selFallback",true)&&p.getBoolean("webBackup371",false)){
+ if(!WebEngine.mobileEnabled(p)&&topic.date.isEmpty()&&topic.error.isEmpty()&&topic.url.isEmpty()&&!Tavily.extract(question)&&!Tavily.KEYS.matcher(question).find()&&data.links.isEmpty()&&p.getBoolean("selFallback",true)&&p.getBoolean("webBackup371",false)){
  if(Work.cancelled())return true;Work.stage("Záložné odkazy");
  try{for(Search.Hit hit:Search.search(topic.query,p.getBoolean("sk",true)))if(SearchData.url(hit.url))data.links.put(hit.url,hit.title==null?"Odkaz":hit.title);}catch(Exception ignored){}
  if(!data.links.isEmpty())data.text+=" V chate sú doplnkové odkazy bez overenia aktuálnosti.";
