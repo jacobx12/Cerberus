@@ -11,6 +11,9 @@ import sk.jakub.cerberus.Search;
 
 final class MobileWeb {
  static final String MODE="mobileWeb403", AI="mobileFree403";
+ static boolean defaultMobile(boolean tavily,String endpoint){
+  return !tavily&&endpoint.isEmpty();
+ }
  static final String BBC="https://feeds.bbci.co.uk/news/";
  static final String[] FEEDS={BBC+"world/rss.xml",BBC+"world/us_and_canada/rss.xml",BBC+"technology/rss.xml",BBC+"business/rss.xml",BBC+"science_and_environment/rss.xml"};
  static final Map<String,String> cache=new HashMap<>();
