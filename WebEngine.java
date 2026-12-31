@@ -7,57 +7,113 @@ import sk.jakub.cerberus.Api;
 import sk.jakub.cerberus.Core;
 public class WebEngine {
  static final String ENABLE="tavilyPrimary",BACK="tavilyBackup";
- public static boolean active(Activity a){SharedPreferences p=a.getSharedPreferences("cerberus",0);return p.getBoolean(MobileWeb.MODE,false)||p.getBoolean(ENABLE,false)||!p.getString(WebIndex.ENDPOINT,"").isEmpty();}
- static void controls(Models tools,LinearLayout b){
+ public static boolean active(Activity a){SharedPreferences p=a.getSharedPreferences("cerberus",0);return mobileEnabled(p)||p.getBoolean(ENABLE,false)||!p.getString(WebIndex.ENDPOINT,"").isEmpty();}
+ static boolean mobileEnabled(SharedPreferences p){
+  return p.getBoolean(MobileWeb.MODE,MobileWeb.defaultMobile(p.getBoolean(ENABLE,false),p.getString(WebIndex.ENDPOINT,"")));
+ }
+ static String summary(SharedPreferences p){
+  if(mobileEnabled(p))return p.getBoolean(MobileWeb.AI,false)?"Mobilný web · OpenRouter":"Mobilný web · bez kľúča";
+  if(!p.getString(WebIndex.ENDPOINT,"").isEmpty())return "SearXNG";
+  return p.getBoolean(ENABLE,false)?"Tavily":"Podľa nastavení AI";
+ }
+ static void controls(Models tools,LinearLayout body){
  MainActivity a=tools.a;SharedPreferences p=tools.p;
- Switch mobile=new Switch(a);mobile.setText("Mobilný web · bez PC a plateného vyhľadávania");mobile.setTextColor(-1);mobile.setChecked(p.getBoolean(MobileWeb.MODE,false));tools.add(b,mobile);
+ LinearLayout top=tools.ui.group(body);
+ TextView mode=tools.ui.text(summary(p),18,true);
+ tools.add(top,mode);
+ tools.add(top,tools.ui.text("Odporúčané nastavenie používa BBC na správy, DuckDuckGo a Wikipédiu na hľadanie. Vypne AI zhrnutia a platené voľby webu. Kľúče zostanú uložené.",14,false));
+ TextView probe=tools.button("Nastaviť a otestovať mobilný web",()->{});
+ tools.add(top,probe);
+ TextView feedback=tools.ui.text("",14,false);
+ feedback.setAccessibilityLiveRegion(android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE);
+ feedback.setVisibility(android.view.View.GONE);
+ tools.add(top,feedback);
+ LinearLayout b=a.line(true);
+ TextView expand=tools.button("Rozšírené nastavenia  ▾",()->{});
+ tools.add(body,expand);
+ tools.add(body,b);
+ b.setVisibility(android.view.View.GONE);
+ expand.setOnClickListener(v->{
+  boolean show=b.getVisibility()!=android.view.View.VISIBLE;
+  b.setVisibility(show?android.view.View.VISIBLE:android.view.View.GONE);
+  expand.setText(show?"Skryť rozšírené nastavenia  ▴":"Rozšírené nastavenia  ▾");
+ });
+ TextView result=tools.ui.text("",13,false);
+ int[] revision={0};
+ Runnable refresh=()->{
+  revision[0]++;
+  mode.setText(summary(p));
+  feedback.setVisibility(android.view.View.GONE);
+  result.setText("");
+  probe.setEnabled(true);
+ };
+ Switch mobile=new Switch(a);mobile.setText("Mobilný web · bez PC a plateného vyhľadávania");mobile.setTextColor(-1);mobile.setChecked(mobileEnabled(p));tools.add(b,mobile);
  tools.add(b,tools.ui.text("Má prednosť pred ostatnými službami. Správy z BBC, pojmy cez DuckDuckGo a Wikipédiu. Otázky na pojmy dostanú tieto služby. Podrž Web v chate pre Google. Odkazy číta telefón.",13,false));
  Switch ai=new Switch(a);ai.setText("Zhrnúť cez OpenRouter Free");ai.setTextColor(-1);ai.setChecked(p.getBoolean(MobileWeb.AI,false));ai.setEnabled(mobile.isChecked());tools.add(b,ai);
- mobile.setOnCheckedChangeListener((w,x)->{p.edit().putBoolean(MobileWeb.MODE,x).apply();ai.setEnabled(x);});
- ai.setOnCheckedChangeListener((w,x)->p.edit().putBoolean(MobileWeb.AI,x).apply());
+ mobile.setOnCheckedChangeListener((w,x)->{p.edit().putBoolean(MobileWeb.MODE,x).apply();ai.setEnabled(x);refresh.run();});
+ ai.setOnCheckedChangeListener((w,x)->{p.edit().putBoolean(MobileWeb.AI,x).apply();refresh.run();});
  tools.add(b,tools.ui.text("Bez zhrnutia uvidíš priamo úryvky. Zhrnutie odošle dopyt, nadväzujúci kontext a zdroje do OpenRoutera. Vyžaduje kľúč, platia limity.",13,false));
- TextView probe=tools.button("Otestovať mobilné správy",()->{});tools.add(b,probe);
- probe.setOnClickListener(v->{probe.setEnabled(false);probe.setText("Načítavam správy…");new Thread(()->{
- Tavily.Result hits=MobileWeb.search("najnovšie správy","",true);
- a.runOnUiThread(()->{probe.setEnabled(true);probe.setText(hits.ok()?"Mobilné správy · "+hits.links.size()+" článkov":hits.error);});}).start();});
  TextView status=tools.ui.text(p.contains(Vault.ID)?"Kľúč uložený v telefóne":"Pridaj kľúč tvly-…",13,false);
  Switch on=new Switch(a);on.setText("Tavily · hlavné vyhľadávanie");on.setTextColor(-1);on.setTextSize(16);on.setMinHeight(tools.d(48));on.setChecked(p.getBoolean(ENABLE,false));tools.add(b,on);
  tools.add(b,tools.ui.text("Tavily dostane dopyt alebo verejnú adresu. Odpovedá model v časti Úlohy. Pri nadviazaní môže dopyt obsahovať predošlú otázku. Test vyhľadá správu NASA a čerpá kredit.",13,false));
  EditText input=tools.edit("API kľúč Tavily");input.setInputType(129);input.setSaveEnabled(false);input.setImportantForAutofill(8);tools.add(b,input);
- on.setOnCheckedChangeListener((w,x)->{if(x&&!p.contains(Vault.ID)){on.setChecked(false);status.setText("Najprv vlož a otestuj kľúč.");return;}p.edit().putBoolean(ENABLE,x).apply();});
+ on.setOnCheckedChangeListener((w,x)->{if(x&&!p.contains(Vault.ID)){on.setChecked(false);status.setText("Najprv vlož a otestuj kľúč.");return;}p.edit().putBoolean(ENABLE,x).apply();refresh.run();});
  TextView test=tools.button("Otestovať a zapnúť",()->{}),remove=tools.button("Odstrániť kľúč",()->{});
  test.setOnClickListener(v->{
  String entered=input.getText().toString().trim();
  if(!entered.isEmpty()&&!entered.matches("tvly-[A-Za-z0-9_-]{8,}")){input.setError("Vlož celý kľúč tvly-…");return;}
  if(entered.isEmpty()&&!p.contains(Vault.ID)){input.setError("Vlož API kľúč Tavily");return;}
- input.setText("");input.setEnabled(false);test.setEnabled(false);remove.setEnabled(false);on.setEnabled(false);status.setText("Testujem vyhľadávanie…");
+ input.setText("");input.setEnabled(false);test.setEnabled(false);probe.setEnabled(false);remove.setEnabled(false);on.setEnabled(false);status.setText("Testujem vyhľadávanie…");
  new Thread(()->{
  String key=entered.isEmpty()?Vault.read(p):entered;
  Tavily.Result r=Tavily.request(key,"NASA latest news",false);
  a.runOnUiThread(()->{
  if(!test.isAttachedToWindow())return;
- test.setEnabled(true);input.setEnabled(true);remove.setEnabled(true);on.setEnabled(true);
+ test.setEnabled(true);probe.setEnabled(true);input.setEnabled(true);remove.setEnabled(true);on.setEnabled(true);
  if(!r.ok()){status.setText(r.error+" Uložený kľúč sa nezmenil.");return;}
  if(!entered.isEmpty()&&!Vault.put(p,key)){status.setText("Test prešiel, uloženie zlyhalo.");return;}
  on.setChecked(true);status.setText("Tavily funguje · zdroje: "+r.links.size()+". Test modelu spustíš otázkou v chate.");});
  }).start();});
  remove.setOnClickListener(v->new AlertDialog.Builder(a).setMessage("Odstrániť uložený kľúč Tavily z telefónu?").setPositiveButton("Odstrániť",(x,n)->{on.setChecked(false);p.edit().remove(Vault.ID).apply();input.setText("");status.setText("Kľúč odstránený.");}).setNegativeButton("Zrušiť",null).show());
  tools.pair(b,test,remove);tools.add(b,status);
- Switch backup=new Switch(a);backup.setText("Pri limite alebo výpadku Tavily skúsiť Google Search. Vyžaduje zálohu Auto a Google kľúč.");backup.setTextSize(13);backup.setTextColor(-1);backup.setChecked(p.getBoolean(BACK,true));backup.setOnCheckedChangeListener((v,x)->p.edit().putBoolean(BACK,x).apply());tools.add(b,backup);
+ Switch backup=new Switch(a);backup.setText("Pri limite alebo výpadku Tavily skúsiť Google Search. Vyžaduje zálohu Auto a Google kľúč.");backup.setTextSize(13);backup.setTextColor(-1);backup.setChecked(p.getBoolean(BACK,false));backup.setOnCheckedChangeListener((v,x)->p.edit().putBoolean(BACK,x).apply());tools.add(b,backup);
  tools.add(b,tools.ui.text("Cerberus Web Engine · SearXNG",16,true));
  tools.add(b,tools.ui.text("Voliteľný vlastný vyhľadávač bez kľúča modelu. Použi vlastný HTTPS SearXNG server s povoleným JSON. Dopyty sa posielajú na túto adresu. Pri nastavení má prednosť pred Tavily.",13,false));
  EditText server=tools.edit("https://vyhladavac.example.sk");server.setText(p.getString(WebIndex.ENDPOINT,""));tools.add(b,server);
- TextView result=tools.ui.text("",13,false);
  TextView check=tools.button("Otestovať a uložiť vyhľadávač",()->{});check.setOnClickListener(v->{
  String endpoint=WebIndex.endpoint(server.getText().toString());if(endpoint.isEmpty()){server.setError("Zadaj HTTPS adresu servera");return;}
- check.setEnabled(false);result.setText("Testujem JSON vyhľadávanie…");new Thread(()->{
+ int ticket=revision[0];check.setEnabled(false);result.setText("Testujem JSON vyhľadávanie…");new Thread(()->{
  Tavily.Result testResult=WebIndex.search(endpoint,"NASA","NASA","");a.runOnUiThread(()->{
- if(!check.isAttachedToWindow())return;check.setEnabled(true);
- if(testResult.ok()){p.edit().putString(WebIndex.ENDPOINT,endpoint).apply();result.setText("Pripojené · "+testResult.links.size()+" zdrojov");}
- else result.setText(testResult.error);
+ if(!check.isAttachedToWindow())return;check.setEnabled(true);if(ticket!=revision[0])return;
+ if(testResult.ok()){p.edit().putString(WebIndex.ENDPOINT,endpoint).apply();refresh.run();result.setText((mobile.isChecked()?"Uložené · prednosť má mobilný web · ":"Pripojené · ")+testResult.links.size()+" zdrojov");}
+ else result.setText("Test SearXNG · "+testResult.error);
  });}).start();});
- tools.add(b,check);tools.add(b,tools.button("Odpojiť SearXNG",()->{p.edit().remove(WebIndex.ENDPOINT).apply();server.setText("");result.setText("Odpojené");}));tools.add(b,result);
+ tools.add(b,check);tools.add(b,tools.button("Odpojiť SearXNG",()->{p.edit().remove(WebIndex.ENDPOINT).apply();server.setText("");refresh.run();result.setText("Odpojené");}));tools.add(b,result);
  Switch deep=new Switch(a);deep.setText("Hlbší prieskum · prečítať až 2 nájdené články cez Tavily (ďalší kredit)");deep.setTextColor(-1);deep.setChecked(p.getBoolean("deepWeb402",false));deep.setOnCheckedChangeListener((w,x)->p.edit().putBoolean("deepWeb402",x).apply());tools.add(b,deep);
+ probe.setOnClickListener(v->{
+  if(!test.isEnabled())return;
+  p.edit().putBoolean(MobileWeb.MODE,true).putBoolean(MobileWeb.AI,false)
+   .putBoolean(ENABLE,false).putBoolean(BACK,false).putBoolean("deepWeb402",false)
+   .putBoolean("searchAlways",false).apply();
+  mobile.setChecked(true);ai.setChecked(false);on.setChecked(false);
+  backup.setChecked(false);deep.setChecked(false);
+  refresh.run();
+  int ticket=revision[0];
+  b.setVisibility(android.view.View.GONE);
+  expand.setText("Rozšírené nastavenia  ▾");
+  probe.setEnabled(false);
+  feedback.setVisibility(android.view.View.VISIBLE);
+  feedback.setText("Mobilný web zapnutý. Overujem správy BBC…");
+  new Thread(()->{
+   Tavily.Result hits=MobileWeb.search("najnovšie správy","",true);
+   a.runOnUiThread(()->{
+    if(!probe.isAttachedToWindow()||ticket!=revision[0])return;
+    probe.setEnabled(true);
+    feedback.setText(hits.ok()?"Správy BBC fungujú · počet článkov: "+hits.links.size():
+     "Mobilný web je zapnutý. Test správ BBC zlyhal. "+hits.error);
+   });
+  },"Cerberus-news-test").start();
+ });
 
  }
  static SearchData answer(MainActivity a,SharedPreferences p,String q,List<Api.Msg> history,String context,Topic topic){
@@ -66,7 +122,7 @@ public class WebEngine {
  SearchData data=new SearchData();data.engine="Tavily";if(!topic.error.isEmpty()){data.error=topic.error;return data;}
  if(Tavily.KEYS.matcher(q).find()){data.error="Otázka vyzerá, že obsahuje API kľúč. Odstráň ho.";return data;}
  String endpoint=p.getString(WebIndex.ENDPOINT,"");
- boolean mobile=p.getBoolean(MobileWeb.MODE,false);
+ boolean mobile=mobileEnabled(p);
  boolean own=!mobile&&!endpoint.isEmpty()&&!page;
  if(own){data.engine="SearXNG";Work.stage("Vyhľadávam · SearXNG");}
  boolean direct=page&&(mobile||!p.getBoolean(ENABLE,false)||!p.contains(Vault.ID));
@@ -78,7 +134,7 @@ public class WebEngine {
 
  if(Work.cancelled())return data;
  if(!r.ok()){
- if(!mobile&&!page&&r.fallback()&&p.getBoolean(BACK,true)&&p.getBoolean("selFallback",true)&&Api.hasSecret(a,"google")){
+ if(!mobile&&!page&&r.fallback()&&p.getBoolean(BACK,false)&&p.getBoolean("selFallback",true)&&Api.hasSecret(a,"google")){
  Work.stage("Záloha · Google Search");
  String model="google".equals(p.getString("searchProvider","google"))?Online.model(p):p.getString("model_google","");
  if(model.isEmpty())model=Core.byId("google").defaultModel;
