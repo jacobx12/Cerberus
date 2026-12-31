@@ -17,7 +17,7 @@ class Tavily {
  if(!h.contains(".")||h.matches("[0-9.]+")||h.endsWith(".local")||h.endsWith(".internal")||u.getPort()!=-1||KEYS.matcher(link).find()||link.toLowerCase(Locale.ROOT).matches(".*[?&](key|api_key|token|access_token|signature|sig|x-amz-signature)=.*"))return "";
  return link;
  }
- static boolean extract(String q){return LINK.matcher(q).find()&&Knowledge.norm(q).matches("(?s).*(precitaj|zhrn|analyzuj|o com je|prestuduj|read |summarize|summarise|vytiahni|otvor |preloz|preskumaj).*");}
+ static boolean extract(String q){return LINK.matcher(q.trim()).matches()||LINK.matcher(q).find()&&Knowledge.norm(q).matches("(?s).*(precitaj|citaj|zhrn|analyzuj|o com je|prestuduj|read |summarize|summarise|vytiahni|otvor |preloz|preskumaj).*");}
  static boolean needs(String q,boolean explicit){
  String t=Knowledge.norm(q);
  return SearchData.wants(q,explicit||extract(q)||t.matches("(?s).*(najdi (mi |na )?|pozri na webe|vygoogli|over na internete|search for |vyhladat|na internete|na webe|spravy zo|zisti mi aktual|tavily ).*"));
