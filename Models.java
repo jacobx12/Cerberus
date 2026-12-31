@@ -26,7 +26,7 @@ class Models {
  new AlertDialog.Builder(a).setTitle("Poskytovateľ").setItems(names,(dlg,i)->pick(all.get(i),role,target,null)).show();}
  LinearLayout dual(){
  LinearLayout b=a.line(true);b.setBackground(ui.box(ui.card,20));b.setPadding(d(6),d(6),d(6),d(10));toggle(b,"Spolupráca modelov","dualMode");
- WebEngine.controls(this,b);
+ ui.row(b,9,"Internet",WebEngine.summary(p),()->ui.open(9));
  for(String role:new String[]{"search","task"}){
  boolean search=role.equals("search");String title=search?"Vyhľadávací model bez Tavily":"Úlohy";
  Provider q=Core.byId(p.getString(role+"Provider",search?"google":"openrouter"));TextView t=button("",()->{});
