@@ -22,5 +22,9 @@ class MobileTest{
  ok(Tavily.extract("https://example.org/article"));
  ok(Tavily.extract("Čítaj https://example.org/article"));
  ok(!Tavily.needs("Čítaj https://example.org/article bez internetu",true));
+ ok(MobileWeb.defaultMobile(false,""));
+ ok(!MobileWeb.defaultMobile(true,""));
+ ok(!MobileWeb.defaultMobile(false,"https://example.org"));
+ ok(WebIndex.parse("  <html>captcha</html>","","").error.contains("namiesto JSON"));
  System.out.println("Mobile "+n+" OK");
  }}
