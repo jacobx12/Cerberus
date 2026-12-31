@@ -10,7 +10,7 @@ class Panel {
  static final int[] palette={0xffff3022,0xff389aff,0xff995dff,0xff0bcbb7,0xffffa127,0xfffa498b,0xff61ce57,0xffa4bdd2};
  static final String[] colors={"Červená","VISION modrá","Fialová","Tyrkysová","Jantárová","Ružová","Zelená","Strieborná"};
  static final String[] shapes={"Živé častice","Guľa","Prstenec","Vlastný OBJ","Import OBJ","Častice","Mozog","DNA","Galaxia","Kryštál","Vlna","Atóm","Humanoid"};
- static final String[] titles={"AI a kľúče","Tvoj PC","Hlas a jazyk","Konverzácia","Vzhľad a téma","Podpor Cerberus","O aplikácii a pomoc","Nástroje","Častice"};
+ static final String[] titles={"AI a kľúče","Tvoj PC","Hlas a jazyk","Konverzácia","Vzhľad a téma","Podpor Cerberus","O aplikácii a pomoc","Nástroje","Častice","Internet"};
  static final String[] pages={"Cerberus","Správy","Creative Studio","Pamäť","Moduly","AI a kľúče","Nastavenia","AI modely"};
  static int mix(int a,int b,float f){return Color.rgb((int)(Color.red(a)*(1-f)+Color.red(b)*f),(int)(Color.green(a)*(1-f)+Color.green(b)*f),(int)(Color.blue(a)*(1-f)+Color.blue(b)*f));}
  Panel(MainActivity m){a=m;p=a.getSharedPreferences("cerberus",0);accent=palette[a.prefs.getInt("tone",0)];bg=accent==palette[0]?0xff070304:mix(0xff030303,accent,.043f);card=mix(0xff090707,accent,.086f);stroke=mix(card,0xffffffff,.13f);}
@@ -29,6 +29,7 @@ class Panel {
  case 2:for(int j=0;j<5;j++){int r=new int[]{2,6,10,5,2}[j];c.drawLine(2+5*j,12-r,2+5*j,12+r,q);}break;
  case 3:b.moveTo(2,22);b.lineTo(2,5);b.quadTo(2,3,4,3);b.lineTo(20,3);b.quadTo(22,3,22,5);b.lineTo(22,17);b.lineTo(6,17);b.close();c.drawLines(new float[]{7,7,16,7,7,10,18,10,7,13,13,13},q);break;
  case 4:b.moveTo(12,22);b.cubicTo(-2,22,-1,2,12,2);b.cubicTo(24,2,25,17,16,15);b.cubicTo(10,14,18,22,12,22);c.drawPoints(new float[]{6,12,8,8,13,6,17,9},q);break;
+ case 9:c.drawCircle(12,12,10,q);c.drawOval(7,2,17,22,q);c.drawLine(2,12,22,12,q);break;
  case 5:b.moveTo(12,21);b.cubicTo(-9,6,7,-2,12,6);b.cubicTo(17,-2,33,6,12,21);break;
  default:c.drawCircle(12,12,10,q);b.moveTo(9,9);b.cubicTo(9,4,19,6,14,11);b.quadTo(12,12,12,14);c.drawPoint(12,17,q);}
  c.drawPath(b,q);}};}
@@ -45,7 +46,7 @@ class Panel {
  void open(int idx){a.detail=idx;a.tab(6);}
  void menu(LinearLayout body){
  String[] subs={model(),p.getBoolean("en_pc",false)?"Povolené · Ollama / LM Studio":"Zatiaľ nenastavené",(p.getBoolean("voiceFemale",false)?"Ženský":"Mužský")+", "+((boolean)a.field("sk")?"slovenčina":"angličtina"),p.getBoolean("detailed",false)?"Podrobné odpovede":"Krátke odpovede",shapes[a.prefs.getInt("shape",0)]+" · "+colors[a.prefs.getInt("tone",0)],"Pomôž zlepšiť hlasového asistenta","Verzia 4.0.3"};
- LinearLayout g=null;for(int j=0;j<7;j++){int i=j;if(i==0||i==2||i==5)g=group(body);row(g,i,titles[i],subs[i],()->open(i));}}
+ LinearLayout g=null;for(int j=0;j<7;j++){int i=j;if(i==0||i==2||i==5)g=group(body);row(g,i,titles[i],subs[i],()->open(i));if(i==0)row(g,9,titles[9],WebEngine.summary(p),()->open(9));}}
  void info(LinearLayout body,String s){TextView v=text(s,15,false);v.setLineSpacing(d(4),1);v.setPadding(d(10),0,d(10),d(18));body.addView(v,-1,-2);}
  void color(int n){a.prefs.edit().putInt("tone",n).apply();p.edit().putBoolean("red",n!=1).apply();a.field("red",n!=1);}
  void appearance(LinearLayout body){
@@ -59,6 +60,7 @@ class Panel {
  }
  void detail(LinearLayout body,int i)throws Exception{
  if(i<0){menu(body);return;}
+ if(i==9){WebEngine.controls(new Models(this),body);return;}
  if(i==7){LinearLayout g=group(body);for(int j:new int[]{2,3,4})row(g,-1,pages[j],"",()->a.tab(j));return;}
  if(i==4){appearance(body);return;}
  if(i==0){LinearLayout g=group(body);row(g,0,"Poskytovatelia a kľúče","Prístup, účty a záloha",()->a.tab(5));row(g,4,"AI modely",model(),()->a.tab(7));return;}
