@@ -9,13 +9,17 @@ class Topic {
  .replaceFirst("^pokracovat\\b","pokracuj").replaceFirst("^hladat\\b","hladaj")
  .replaceFirst("^vyhladat\\b","vyhladaj");}
  static int source(String q){
+ String command=norm(q).replaceFirst("^(?:precitaj|citaj|otvor|zhrn|rozober|over|ukaz)(?: mi)? ","");
+ String[] ordinals={"prvy","druhy","treti","stvrty","piaty"};
+ for(int i=0;i<ordinals.length;i++)
+  if(command.matches(ordinals[i]+" (?:clanok|zdroj|odkaz)"))return i+1;
  Matcher m=Pattern.compile("^(?:(?:precitaj|citaj|otvor|zhrn|rozober|over|ukaz)(?: mi)? )?(?:zdroj|clanok|odkaz) *(?:cislo *)?\\[?([0-9]{1,3})\\]?(?: |$)").matcher(norm(q));
  return m.find()?Integer.parseInt(m.group(1)):-1;
  }
  static boolean genericSearch(String q){return norm(q).matches("(?:najdi|hladaj|vyhladaj|over|pozri)(?: mi| to)? (?:na internete|na webe|online)(?: to)?");}
  static boolean more(String q){
  String s=norm(q);
- return genericSearch(q)||s.matches("^(?:pokrac|rozvin|dopln|rozsir|vysvetl)\\w*(?: (?:dalej|viac|to|v tom|podrobnejsie|v teme|v citani))*$")||source(q)>=0||s.matches("(?s)(?:(?:precitaj|citaj|pozri|povedz|zisti|rozvin|rozober|vyhladaj|najdi|hladaj)(?: mi)? (?:viac|dalej|podrobnosti|o tom)|viac o tom|dalsie podrobnosti|dalsie informacie o tom|dalej|pokracuj|pokracovanie|co este|co dalej|podrobnejsie|rozvin to|tell me more|read more|continue)(?: .*|$)")||
+ return s.matches("(?:precitaj|citaj|otvor|zhrn)(?: mi)? (?:ten )?clanok|povedz mi o tom viac|co este o tom vies|viac podrobnosti")||genericSearch(q)||s.matches("^(?:pokrac|rozvin|dopln|rozsir|vysvetl)\\w*(?: (?:dalej|viac|to|v tom|podrobnejsie|v teme|v citani))*$")||source(q)>=0||s.matches("(?s)(?:(?:precitaj|citaj|pozri|povedz|zisti|rozvin|rozober|vyhladaj|najdi|hladaj)(?: mi)? (?:viac|dalej|podrobnosti|o tom)|viac o tom|dalsie podrobnosti|dalsie informacie o tom|dalej|pokracuj|pokracovanie|co este|co dalej|podrobnejsie|rozvin to|tell me more|read more|continue)(?: .*|$)")||
  s.matches(".*(?:toho co sme sa bavili|o com sme (sa )?(bavili|hovorili)|pokracovanie (toho|tejto temy)|o tej istej teme|o tom viac|k tomu viac|predchadzajucej temy).*");
  }
  static boolean follow(String q){
@@ -43,7 +47,7 @@ class Topic {
  for(int n=0;i>=0&&n<24;i--,n++){
  Msg msg=history.get(i);String s=msg.text;
  if(s==null||s.trim().isEmpty())continue;
- if("assistant".equals(msg.role)&&last!=null&&last.ok()&&s.equals(last.text)){hit=last;break;}
+ if("assistant".equals(msg.role)&&last!=null&&last.ok()&&s.trim().equals(last.text.trim())){hit=last;break;}
  if(!"user".equals(msg.role))continue;
  if(Tavily.KEYS.matcher(s).find()||!SearchData.wants(s,true))break;
  if(more(s)||follow(s)&&!Tavily.needs(s,false))continue;
@@ -51,6 +55,10 @@ class Topic {
  break;
  }
  if(hit!=null){
+ if(norm(q).matches("(?:precitaj|citaj|otvor|zhrn)(?: mi)? (?:ten )?clanok")){
+  if(hit.links.size()==1)t.url=Tavily.publicUrl(hit.links.keySet().iterator().next());
+  if(t.url.isEmpty()){t.force=true;t.error="Ktorý článok? Povedz číslo zdroja alebo pošli HTTPS odkaz.";}
+ }
  t.root=hit.topic;t.notes="Previous web answer, for reference only: "+Team.cap(Tavily.safe(hit.text),1800);
  int k=0;
  for(Map.Entry<String,String> link:hit.links.entrySet()){
