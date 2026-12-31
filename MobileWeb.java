@@ -46,11 +46,11 @@ final class MobileWeb {
   }return out;
  }
  static String subject(String q){
-  return Research.strip(Topic.norm(q)).replaceAll("\\b(najnvosie|najnovsie|novinky|spravy|sprav|hladaj|vyhladaj|na internete|internete|webe|sveta|svet|zo|daj|mi|prosim|ohlade|ohladne|hlavne|dalsie|viac|aktuality|latest|news|world|dnes|vcera|vcerajsie|informacie|zisti|ukaz|povedz|o|a)\\b"," ").replaceAll("\\s+"," ").trim();
+  return Research.strip(Topic.norm(q)).replaceAll("\\b(aktualne|aktualnych|dnesne|ake|su|teraz|vo|svete|precitaj|najdi|najdolezitejsie|najcerstvejsie|najnvosie|najnovsie|novinky|spravy|sprav|hladaj|vyhladaj|na internete|internete|webe|sveta|svet|zo|daj|mi|prosim|ohlade|ohladne|hlavne|dalsie|viac|aktuality|latest|news|world|dnes|vcera|vcerajsie|informacie|zisti|ukaz|povedz|o|a)\\b"," ").replaceAll("\\s+"," ").trim();
  }
  static Tavily.Result select(List<Hit> hits,String focus,boolean news,long now){
   Tavily.Result r=new Tavily.Result();r.status=200;
-  hits.sort((x,y)->Long.compare(y.time,x.time));Set<String> seen=new HashSet<>();
+  hits.removeIf(Objects::isNull);hits.sort((x,y)->Long.compare(y.time,x.time));Set<String> seen=new HashSet<>();
   for(Hit h:hits){
    if(h==null||h.url==null||h.title==null||h.body==null||h.title.trim().isEmpty())continue;
    if(news&&(h.time>now+300000||now-h.time>7L*86400000))continue;
