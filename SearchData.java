@@ -14,12 +14,13 @@ class SearchData {
  static JsonArray arr(JsonObject o,String k){return o.has(k)&&o.get(k).isJsonArray()?o.getAsJsonArray(k):new JsonArray();}
  static boolean url(String s){try{URI u=URI.create(s);return "https".equalsIgnoreCase(u.getScheme())&&u.getHost()!=null&&u.getUserInfo()==null;}catch(Exception e){return false;}}
  static String plain(String s){return s.replace("**","").replace("__","").replaceAll("(?m)^#{1,6} +","").trim();}
+ static String normalizeQuery(String question){return Knowledge.norm(question).trim().replaceAll("\\bnaj(?:n?v?o?v?si|novosi|nvos|nvosie|nvosi|nvosie|novsie)\\w*\\b","najnovsie").replaceAll("\\bsprav(?:il|y|i|a)\\b","spravy");}
  static boolean wants(String question,boolean explicit){
- String t=Knowledge.norm(question).trim();
+ String t=normalizeQuery(question);
  if(t.matches("(?s).*(bez internetu|bez webu|nehladaj|nevyhladavaj|nepouzivaj (web|internet)|do not search|offline only).*"))return false;
- if(explicit||t.matches("(?s)^(hladaj|vyhladaj|search|najdi na webe|over na webe)\\b.*"))return true;
+ if(explicit||t.matches("(?s)^(hladaj|vyhladaj|search|najdi na webe|najdi na internete|over na webe)\\b.*"))return true;
  if(t.matches("(?s)^(napis|vytvor|preloz|uprav|naprogramuj)\\b.*")&&!t.contains("vyhladaj"))return false;
- return Pattern.compile("\\b(najnovs\\w*|aktualn\\w*|dnes\\w*|vcera|teraz vo svete|novink\\w*|spravy zo sveta|pocasie|kurz (eur|usd)|latest|today|breaking news|prave teraz|online spravy|hladaj|vyhladaj)\\b").matcher(t).find();
+ return Pattern.compile("\\b(najnovs\\w*|aktualn\\w*|dnes\\w*|vcera|teraz vo svete|novink\\w*|spravy|pocasie|kurz (eur|usd)|latest|today|breaking news|prave teraz|online spravy|hladaj|vyhladaj)\\b").matcher(t).find();
  }
  static String failure(int code,String raw){
  String t=raw.toUpperCase(Locale.ROOT);

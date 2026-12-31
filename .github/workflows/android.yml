@@ -78,7 +78,7 @@ jobs:
           export CERBERUS_STORE="$keyfile"
           bash build.sh
           unset CERBERUS_PASSWORD
-          public_cert="$(tc/sdk/build-tools/34.0.0/apksigner verify --print-certs apk/Cerberus-4.0.1-3D.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+          public_cert="$(tc/sdk/build-tools/34.0.0/apksigner verify --print-certs apk/Cerberus-4.0.2-3D.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
           built_cert="$(tc/sdk/build-tools/34.0.0/apksigner verify --print-certs dist/*.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
           test -n "$public_cert" && test "$public_cert" = "$built_cert"
           sha256sum dist/*.apk > dist/SHA256SUMS

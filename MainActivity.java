@@ -33,6 +33,7 @@ public class MainActivity extends sk.jakub.cerberus.MainActivity {
  if(!prefs.contains("tone"))prefs.edit().putInt("tone",p.getBoolean("red",true)?0:1).apply();
  if(prefs.getInt("shape",0)==5)prefs.edit().putInt("shape",0).apply();
  super.onCreate(b);
+ live=new LiveVoice(this);
  
  getWindow().setSoftInputMode(16);
  }
@@ -45,7 +46,12 @@ public class MainActivity extends sk.jakub.cerberus.MainActivity {
  else if(t!=0||(boolean)field("drawerOpen")){detail=-1;tab(0);}else super.onBackPressed();}
  void sample(){if(!(boolean)field("ttsReady")){Toast.makeText(this,"Hlas ešte nie je pripravený",0).show();return;}
  try{Method m=base.getDeclaredMethod("speak",String.class);m.setAccessible(true);m.invoke(this,(boolean)field("sk")?"Ahoj, som Cerberus. Ako ti môžem pomôcť?":"Hello, I am Cerberus. How can I help?");}catch(Exception e){Toast.makeText(this,"Hlas nie je dostupný",0).show();}}
- void voice(){int st=(int)field("orbState");if(st==3){android.speech.tts.TextToSpeech t=(android.speech.tts.TextToSpeech)field("tts");if(t!=null)t.stop();field("orbState",0);}else if(st==0)runAction("startVoice");}
+ LiveVoice live;
+ void refreshVoice(){if((int)field("tab")==1||(int)field("tab")==0)runAction("buildUi");}
+ void stopAll(){if(live!=null)live.stop();Work.stop(this);field("speakReply",false);field("orbState",0);refreshVoice();}
+ void voice(){if(live!=null)live.tap();else runAction("startVoice");}
+ @Override protected void onResume(){super.onResume();if(live!=null)live.resume();}
+ @Override protected void onPause(){if(live!=null)live.pause();super.onPause();}
   LinearLayout line(boolean vertical){LinearLayout l=new LinearLayout(this);l.setOrientation(vertical?1:0);l.setGravity(17);return l;}
  TextView label(String s,int size){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(0xfffff6f4);t.setGravity(17);return t;}
  GradientDrawable pill(int color){GradientDrawable g=new GradientDrawable();g.setColor(color);g.setCornerRadius(d(45));g.setStroke(d(1),0x2effdfd9);return g;}
@@ -115,15 +121,17 @@ public class MainActivity extends sk.jakub.cerberus.MainActivity {
  LinearLayout bar=line(false);bar.setBackground(pill(theme.card));bar.setPadding(d(4),0,d(6),0);bar.addView(icon(3,"Pridať fotku",()->runAction("pickPhoto")));
  EditText input=new EditText(this);input.setSingleLine();input.setBackground(null);input.setTextColor(-1);input.setHintTextColor(Panel.mix(theme.accent,-1,.62f));input.setTextSize(15);input.setHint("Opýtaj sa Cerbera");input.setImeOptions(4);input.setText(draft);input.setSelection(draft.length());bar.addView(input,new LinearLayout.LayoutParams(0,-1,1));
  Runnable send=()->{String msg=input.getText().toString().trim();if(msg.isEmpty())voice();else if((int)field("orbState")==2){Toast.makeText(this,"Počkaj na odpoveď.",0).show();}else{input.setText("");draft="";runAction("sendMessage",msg,false);}};
+ TextView stop=label("■",22);stop.setContentDescription("Zastaviť všetko");stop.setOnClickListener(v->stopAll());bar.addView(stop,d(40),d(48));
  View mic=icon(5,"Mikrofón",send);mic.setBackground(pill(theme.accent==Panel.palette[0]?0xffe73722:Panel.mix(theme.accent,0xff000000,.15f)));bar.addView(mic);root.addView(bar,-1,d(64));
  input.setOnEditorActionListener((v,a,e)->{if(a==4){send.run();return true;}return false;});
  input.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int a,int b,int c){}public void onTextChanged(CharSequence s,int a,int b,int c){}public void afterTextChanged(android.text.Editable e){draft=e.toString();mic.setSelected(!draft.trim().isEmpty());mic.invalidate();mic.setContentDescription(mic.isSelected()?"Odoslať":"Mikrofón");}});
  mic.setSelected(!draft.trim().isEmpty());
  super.setContentView(root);
  root.post(new Runnable(){String last="";public void run(){if(!root.isAttachedToWindow())return;int state=(int)field("orbState");core.state=state;
- core.setContentDescription(state==3?"Zastaviť hlas":"Hovoriť");
+ stop.setVisibility(state==0?View.GONE:View.VISIBLE);core.setContentDescription(state==3?"Prerušiť a hovoriť":"Hovoriť");
  mic.setActivated(state==3&&!mic.isSelected());mic.setContentDescription(mic.isSelected()?"Odoslať":state==3?"Zastaviť hlas":"Mikrofón");
- String msg=new String[]{"Ťukni na jadro a hovor","Počúvam…","Rozmýšľam…","Hovorím · ťuknutím zastavíš"}[Math.max(0,Math.min(3,state))];
+ String msg=new String[]{"Ťukni na jadro a hovor","Počúvam…","Rozmýšľam…","Hovorím · ťuknutím prevezmeš slovo"}[Math.max(0,Math.min(3,state))];
+ if(state==1&&live!=null&&!live.partial.isEmpty())msg=live.partial;
  if(state==2)msg=Work.live(MainActivity.this)+"  ·  Podrobnosti / Stop";
  if(state==0&&field("attachedImageB64")!=null&&!field("attachedImageB64").equals(""))msg="Fotka priložená";
  if(!msg.contentEquals(status.getText()))status.setText(msg);

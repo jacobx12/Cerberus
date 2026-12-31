@@ -24,7 +24,7 @@ class Tavily {
  }
  static String safe(String s){return KEYS.matcher(s).replaceAll("[redacted]").replaceAll("[\\r\\n\\t]+"," ").trim();}
  static String query(String q,List<Msg> history,boolean follow){
- String clean=safe(q).replaceFirst("(?iu)^(?:hľadaj|hladaj|vyhľadaj|vyhladaj|tavily|search)\\s+","");
+ String clean=safe(q).replaceAll("(?iu)\\bnaj(?:nvosie|novosi|nvos|nvosi|nvosie|novsie)\\b","najnovšie").replaceFirst("(?iu)^(?:hľadaj|hladaj|vyhľadaj|vyhladaj|tavily|search)\\s+","");
  if(follow&&clean.length()<120&&history!=null){
  for(int i=history.size()-1;i>=0&&i>=history.size()-9;i--){Msg prev=history.get(i);
  if(!"user".equals(prev.role)||prev.text==null||q.equals(prev.text)||Team.follow(prev.text)||LINK.matcher(prev.text).find()||KEYS.matcher(prev.text).find())continue;

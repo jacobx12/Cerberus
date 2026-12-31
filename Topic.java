@@ -12,9 +12,10 @@ class Topic {
  Matcher m=Pattern.compile("^(?:(?:precitaj|citaj|otvor|zhrn|rozober|over|ukaz)(?: mi)? )?(?:zdroj|clanok|odkaz) *(?:cislo *)?\\[?([0-9]{1,3})\\]?(?: |$)").matcher(norm(q));
  return m.find()?Integer.parseInt(m.group(1)):-1;
  }
+ static boolean genericSearch(String q){return norm(q).matches("(?:najdi|hladaj|vyhladaj|over|pozri)(?: mi| to)? (?:na internete|na webe|online)(?: to)?");}
  static boolean more(String q){
  String s=norm(q);
- return s.matches("^(?:pokrac|rozvin|dopln|rozsir|vysvetl)\\w*(?: (?:dalej|viac|to|v tom|podrobnejsie|v teme|v citani))*$")||source(q)>=0||s.matches("(?s)(?:(?:precitaj|citaj|pozri|povedz|zisti|rozvin|rozober|vyhladaj|najdi|hladaj)(?: mi)? (?:viac|dalej|podrobnosti|o tom)|viac o tom|dalsie podrobnosti|dalsie informacie o tom|dalej|pokracuj|pokracovanie|co este|co dalej|podrobnejsie|rozvin to|tell me more|read more|continue)(?: .*|$)")||
+ return genericSearch(q)||s.matches("^(?:pokrac|rozvin|dopln|rozsir|vysvetl)\\w*(?: (?:dalej|viac|to|v tom|podrobnejsie|v teme|v citani))*$")||source(q)>=0||s.matches("(?s)(?:(?:precitaj|citaj|pozri|povedz|zisti|rozvin|rozober|vyhladaj|najdi|hladaj)(?: mi)? (?:viac|dalej|podrobnosti|o tom)|viac o tom|dalsie podrobnosti|dalsie informacie o tom|dalej|pokracuj|pokracovanie|co este|co dalej|podrobnejsie|rozvin to|tell me more|read more|continue)(?: .*|$)")||
  s.matches(".*(?:toho co sme sa bavili|o com sme (sa )?(bavili|hovorili)|pokracovanie (toho|tejto temy)|o tej istej teme|o tom viac|k tomu viac|predchadzajucej temy).*");
  }
  static boolean follow(String q){
@@ -46,7 +47,7 @@ class Topic {
  if(!"user".equals(msg.role))continue;
  if(Tavily.KEYS.matcher(s).find()||!SearchData.wants(s,true))break;
  if(more(s)||follow(s)&&!Tavily.needs(s,false))continue;
- if(Tavily.needs(s,false)&&!Tavily.LINK.matcher(s).find())t.root=Tavily.query(s,null,false);
+ if((Tavily.needs(s,false)||genericSearch(q))&&!Tavily.LINK.matcher(s).find()&&s.trim().length()>8)t.root=Tavily.query(s,null,false);
  break;
  }
  if(hit!=null){
@@ -65,7 +66,7 @@ class Topic {
  if(extra.find()&&!norm(extra.group(1)).matches("(?:tom|tomto|tom co sme.*|tom .*)"))detail=extra.group(1);
  t.query=Team.cap(t.root+(detail.isEmpty()?"":" "+Tavily.safe(detail)),390);
  }else if(hit!=null&&t.url.isEmpty()&&hit.links.size()==1)t.url=Tavily.publicUrl(hit.links.keySet().iterator().next());
- else if(more(q)&&t.url.isEmpty()&&t.error.isEmpty()&&Tavily.needs(q,false))t.error="K akej téme sa mám vrátiť? Stačí názov alebo odkaz.";
+ else if(more(q)&&t.url.isEmpty()&&t.error.isEmpty()&&Tavily.needs(q,false)){t.force=true;t.error="K akej téme sa mám vrátiť? Stačí názov alebo odkaz.";}
  return t;
  }
 }

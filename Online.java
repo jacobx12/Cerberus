@@ -61,13 +61,15 @@ public class Online {
  Work.begin(a,chat);if(image!=null&&!image.isEmpty())return false;
  Topic topic=Topic.resolve(question,history,chat.equals(a.replyChat)?a.webData:null);
  boolean follow=topic.follow,prior=topic.prior;
- boolean tav=WebEngine.active(a),requested=p.getBoolean("searchAlways",false)||topic.force||(prior&&follow);
+ if(Work.cancelled())return true;
+ boolean tav=WebEngine.active(a)||Tavily.extract(question)||!topic.url.isEmpty(),requested=p.getBoolean("searchAlways",false)||topic.force||(prior&&follow);
  if(tav){if(!topic.useTavily(question,p.getBoolean("searchAlways",false)))return false;}
- else if(!p.getBoolean("dualMode",true)||!"google".equals(p.getString("searchProvider","google"))||!SearchData.wants(question,requested))return false;
+ else if(!Tavily.needs(question,requested))return false;
  String context=follow?Team.memory(true,"",p.getString("pin."+p.getString("currentChat","hlavny"),""))+"\n"+Team.context(history,question)+"\n"+topic.notes:"";
  String m=model(p);if(!tav)Work.stage("Google Search · "+m);
  SearchData data;
  if(topic.force&&!topic.error.isEmpty()){data=new SearchData();data.engine="Spresnenie";data.error=topic.error;}
+ else if(!tav&&(!p.getBoolean("dualMode",true)||!"google".equals(p.getString("searchProvider","google"))||!Api.hasSecret(a,"google"))){data=new SearchData();data.engine="Web";data.error="Vyhľadávanie nie je nastavené. Zapni Tavily, SearXNG alebo Google Search v AI a kľúče.";}
  else data=tav?WebEngine.answer(a,p,question,history,context,topic):google(a,topic.force?topic.query:context.isEmpty()?question:"Earlier dialogue for resolving references only. Verify everything afresh.\n"+context+"\nCurrent question: "+question,m);
  data.topic=!topic.root.isEmpty()?topic.root:(Tavily.extract(question)?"":topic.query);
  boolean primary=data.ok();

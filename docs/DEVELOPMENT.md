@@ -25,7 +25,15 @@ Vizuál: tmavé pozadie, sýta červená, animované jadro, možnosť výberu mo
 
 Tok webovej otázky: Online.route → Topic/Research → Tavily alebo Google → WebEngine/Work.invoke → model Úlohy → voliteľné analytické roly → Work.deliver → chat. Pôvodná binárna časť obsahuje ďalšiu komunikáciu/API/ovládanie. Patch napája nové metódy na pôvodné callbacky; pri zásahu do nich over registráciu, typy a DEX.
 
-## Verzia 4.0.1 a obmedzenia
+## Verzia 4.0.2
+
+- LiveVoice.java: hlasová relácia v popredí s Android SpeechRecognizer, čiastkový prepis, potvrdenie nízkej dôvery, STOP, voliteľné skúšobné prerušenie cez AudioRecord/AEC. Neukladá PCM. Zvuk môže spracúvať rozpoznávacia služba telefónu. Nepoužíva nepretržité STT na pozadí. Pri chybe/nedostupnosti skúsiť pôvodný hlasový režim.
+- Work.launch registruje úlohu pred spustením vlákna, aby okamžitý STOP zahodil aj výsledok ešte nezačatej úlohy; neskorý TTS callback nesmie resetovať stav mikrofónu/úlohy.
+- WebIndex.java: HTTPS SearXNG JSON hľadanie, filtrovanie, časové limity, zdroje, žiadny extra kľúč modelu. PageReader.java: priamy verejný HTML/text reader, bez skriptov, bez presmerovaní a prihlásenia; nepodporuje plnú vykreslenú JS stránku, PDF a paywall. Obsah webov je nedôveryhodný vstup; používateľ explicitne vyberá článok. Čítanie môže zlyhať pre zmeny stránok, ochrany alebo kódovanie.
+- Testy Engine402Test pokrývajú preklepy, kontext, URL, filtrovanie JSON a základné čítanie; nepokrývajú živý SearXNG, TTS, mikrofón ani Xiaomi.
+- Manuálna regresia na telefóne: spusti hlas, počkaj na prirodzený koniec, nechaj odpovedať, skús prerušiť mikrofónom, STOP počas reči/čakania/počúvania. Zapni experimentálne AEC a skontroluj vlastný hlas aj falošné spúšťanie reproduktorom. Vyskúšaj chybný prepis, pozastavenie aplikácie, návrat, zmenu chatu a odmietnutie povolenia. Over „najnvosie spravy usa a kuba“, „najdi na internete“, čítaj zdroj a výpadok všetkých služieb. Pokiaľ niečo zlyhá, zaznamenaj verziu a stav, nevkladaj API kľúč do logu.
+
+## Predchádzajúce zlepšenia a obmedzenia
 
 - Priebeh meria operačný čas a aktuálnu etapu. Upozornenie pri 15 s čakania, 30 s limit pre modelové volania via Work.invoke. Nie každý HTTP vyhľadávací request má rovnaký limit. Zastavenie zahodí neskorý výsledok; už odoslaný request môže bežať a byť účtovaný.
 - Google Search test nevyžaduje zmenu výberu vyhľadávacieho modelu. Test vybraného modelu je samostatný chat test.

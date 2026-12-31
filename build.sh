@@ -31,15 +31,15 @@ with zipfile.ZipFile('upload/Cerberus-3.2.apk') as src,zipfile.ZipFile('raw.apk'
     if start+val>pos:struct.pack_into("<I",buf,off,val+4)
    struct.pack_into("<I",buf,12,size+4)
    struct.pack_into("<I",buf,4,len(b)+4)
-   buf[pos:pos+8]=bytes([5,0])+"4.0.1".encode("utf-16le")
-   b=bytes(buf).replace(bytes.fromhex('0800001013000000'),bytes.fromhex('080000101f000000'))
+   buf[pos:pos+8]=bytes([5,0])+"4.0.2".encode("utf-16le")
+   b=bytes(buf).replace(bytes.fromhex('0800001013000000'),bytes.fromhex('0800001020000000'))
   dst.writestr(f,b)
  dst.write('gson-notice','assets/gson-notice.txt')
  dst.write('dex/classes.dex','classes2.dex')
 PY
 "$B/zipalign" -f 4 raw.apk aligned.apk
 mkdir -p dist
-out=dist/Cerberus-4.0.1-3D.apk
+out=dist/Cerberus-4.0.2-3D.apk
 "$B/apksigner" sign --ks "${CERBERUS_STORE:?}" --ks-pass env:CERBERUS_PASSWORD --out "$out" aligned.apk
 "$B/apksigner" verify --verbose "$out"
 "$B/aapt" dump badging "$out"|sed -n '1,12p'

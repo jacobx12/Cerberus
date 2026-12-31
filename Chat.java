@@ -36,7 +36,7 @@ class Chat {
  }catch(Exception e){toast("Históriu sa nepodarilo otvoriť.");}}
  void bottom(){scroll.post(()->{if(follow)scroll.scrollTo(0,thread.getHeight());});}
  void speak(String s){
- if((int)a.field("orbState")==3){a.voice();return;}
+ if((int)a.field("orbState")==3){a.stopAll();return;}
  if(busy()||!(boolean)a.field("ttsReady")){toast("Hlas ešte nie je pripravený.");return;}
  try{Method m=a.base.getDeclaredMethod("speak",String.class);m.setAccessible(true);m.invoke(a,s);}catch(Exception e){toast("Čítanie nie je dostupné.");}}
  CharSequence format(String s){try{Method m=a.base.getDeclaredMethod("markdown",String.class);m.setAccessible(true);return (CharSequence)m.invoke(a,s);}catch(Exception e){return s;}}
@@ -67,7 +67,7 @@ class Chat {
  for(int i=0;i<history.size();i++){Msg m=history.get(i);if(m.text==null)continue;boolean user="user".equals(m.role);if(user)prev=m.text;bubble(m,user,prev,i==history.size()-1);}
  if((int)a.field("orbState")==2){TextView pending=u.text("Cerberus premýšľa…",15,false);pending.setOnClickListener(v->Work.controls(a));pending.setPadding(0,d(16),0,d(16));thread.addView(pending,-1,-2);pending.post(new Runnable(){public void run(){if(!pending.isAttachedToWindow()||!busy())return;pending.setText(Work.live(a)+"\nPodrobnosti / Zastaviť");pending.postDelayed(this,250);}});}
  bottom();}
- void send(String msg,boolean clear){if(busy()){toast("Cerberus ešte pracuje.");return;}if(msg.trim().isEmpty()){a.voice();return;}if((int)a.field("orbState")==3)a.voice();follow=true;if(clear)input.setText("");a.runAction("sendMessage",msg.trim(),false);draw();}
+ void send(String msg,boolean clear){if(msg.trim().isEmpty()){a.voice();return;}if(busy()||(int)a.field("orbState")==3)a.stopAll();follow=true;if(clear)input.setText("");a.runAction("sendMessage",msg.trim(),false);draw();}
  View screen(){
  root.setBackgroundColor(u.bg);root.setPadding(d(8),d(3),d(8),d(8));LinearLayout header=a.line(false);View back=u.glyph(-2);back.setContentDescription("Domov");back.setOnClickListener(v->a.onBackPressed());header.addView(back,d(46),d(48));
  TextView model=action(u.model()+"  ▾","Zmeniť AI model",()->{a.returnChat=true;a.tab(7);});model.setSingleLine();model.setEllipsize(TextUtils.TruncateAt.MIDDLE);model.setTextColor(-1);header.addView(model,new LinearLayout.LayoutParams(0,-2,1));
@@ -78,10 +78,13 @@ class Chat {
  bar.addView(a.icon(3,"Pridať fotku",()->a.runAction("pickPhoto")));
  boolean web=u.p.getBoolean("searchAlways",false);TextView toggle=action("Web","Vyhľadávanie na webe",()->{});toggle.setTextColor(web?u.accent:0xffbab5b5);toggle.setOnClickListener(v->{boolean on=!u.p.getBoolean("searchAlways",false);u.p.edit().putBoolean("searchAlways",on).apply();toggle.setTextColor(on?u.accent:0xffbab5b5);toast(on?"Web zapnutý":"Web vypnutý");});bar.addView(toggle);
  input=tools.edit("Správa");input.setSingleLine(false);input.setMaxLines(5);input.setBackground(null);input.setText(a.drafts.getOrDefault(id,""));input.setSelection(input.length());bar.addView(input,new LinearLayout.LayoutParams(0,-2,1));
+ TextView stop=action("■","Zastaviť všetko",()->a.stopAll());bar.addView(stop,d(42),d(46));
  View send=a.icon(5,"Mikrofón",()->send(input.getText().toString(),true));send.setBackground(u.box(Panel.mix(u.accent,0xff000000,.15f),26));bar.addView(send);
  Runnable update=()->{a.drafts.put(id,input.getText().toString());send.setSelected(!input.getText().toString().trim().isEmpty());send.setContentDescription(send.isSelected()?"Odoslať":"Mikrofón");send.invalidate();};tools.watch(input,update);update.run();
  if(a.field("attachedImageB64")!=null&&!"".equals(a.field("attachedImageB64")))root.addView(action("Fotka priložená   ×","Odstrániť prílohu",()->{a.field("attachedImageB64",(Object)null);a.tab(1);}));
+ TextView voiceStatus=u.text("",13,false);voiceStatus.setVisibility(View.GONE);root.addView(voiceStatus,-1,-2);
  root.addView(bar,-1,-2);
+ root.post(new Runnable(){public void run(){if(!root.isAttachedToWindow())return;int st=(int)a.field("orbState");stop.setVisibility(st==0?View.GONE:View.VISIBLE);String status=st==1?(a.live!=null&&!a.live.partial.isEmpty()?a.live.partial:"Počúvam…"):st==3?"Hovorím · mikrofón prevezme slovo":"";voiceStatus.setText(status);voiceStatus.setVisibility(status.isEmpty()?View.GONE:View.VISIBLE);root.postDelayed(this,200);}});
  root.post(()->{if(!root.isAttachedToWindow())return;draw();ViewGroup hidden=(ViewGroup)a.field("chatBox");if(hidden!=null)hidden.setOnHierarchyChangeListener(new ViewGroup.OnHierarchyChangeListener(){public void onChildViewAdded(View p,View v){root.post(()->{if(root.isAttachedToWindow())draw();});}public void onChildViewRemoved(View p,View v){}});});return root;}
 
 }

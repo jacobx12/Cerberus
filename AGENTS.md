@@ -1,6 +1,6 @@
 # CERBERUS – pokyny na pokračovanie
 
-Majiteľ projektu: Jakub (jacobx12). Produkt je slovenský hlasový asistent pre Android s jednotnou osobnosťou. Aktuálny publikovaný základ je 4.0.1. Táto dokumentácia vznikla ako odovzdanie projektu ďalšiemu vývojárovi alebo AI agentovi.
+Majiteľ projektu: Jakub (jacobx12). Produkt je slovenský hlasový asistent pre Android s jednotnou osobnosťou. Aktuálny publikovaný základ je 4.0.2. Táto dokumentácia vznikla ako odovzdanie projektu ďalšiemu vývojárovi alebo AI agentovi.
 
 Pred zmenami prečítaj README.md, docs/BUILD.md, docs/DEVELOPMENT.md, ROADMAP.md a CHANGELOG.md. Skontroluj skutočný stav kódu. Nezamieňaj plánované moduly za implementované.
 

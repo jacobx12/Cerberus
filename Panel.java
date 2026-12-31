@@ -44,7 +44,7 @@ class Panel {
  String model(){try{return call("modelLineText").toString().replace("▾","").trim();}catch(Exception e){return "Poskytovatelia a modely";}}
  void open(int idx){a.detail=idx;a.tab(6);}
  void menu(LinearLayout body){
- String[] subs={model(),p.getBoolean("en_pc",false)?"Povolené · Ollama / LM Studio":"Zatiaľ nenastavené",(p.getBoolean("voiceFemale",false)?"Ženský":"Mužský")+", "+((boolean)a.field("sk")?"slovenčina":"angličtina"),p.getBoolean("detailed",false)?"Podrobné odpovede":"Krátke odpovede",shapes[a.prefs.getInt("shape",0)]+" · "+colors[a.prefs.getInt("tone",0)],"Pomôž zlepšiť hlasového asistenta","Verzia 3.7.2"};
+ String[] subs={model(),p.getBoolean("en_pc",false)?"Povolené · Ollama / LM Studio":"Zatiaľ nenastavené",(p.getBoolean("voiceFemale",false)?"Ženský":"Mužský")+", "+((boolean)a.field("sk")?"slovenčina":"angličtina"),p.getBoolean("detailed",false)?"Podrobné odpovede":"Krátke odpovede",shapes[a.prefs.getInt("shape",0)]+" · "+colors[a.prefs.getInt("tone",0)],"Pomôž zlepšiť hlasového asistenta","Verzia 4.0.2"};
  LinearLayout g=null;for(int j=0;j<7;j++){int i=j;if(i==0||i==2||i==5)g=group(body);row(g,i,titles[i],subs[i],()->open(i));}}
  void info(LinearLayout body,String s){TextView v=text(s,15,false);v.setLineSpacing(d(4),1);v.setPadding(d(10),0,d(10),d(18));body.addView(v,-1,-2);}
  void color(int n){a.prefs.edit().putInt("tone",n).apply();p.edit().putBoolean("red",n!=1).apply();a.field("red",n!=1);}
@@ -63,12 +63,18 @@ class Panel {
  if(i==4){appearance(body);return;}
  if(i==0){LinearLayout g=group(body);row(g,0,"Poskytovatelia a kľúče","Prístup, účty a záloha",()->a.tab(5));row(g,4,"AI modely",model(),()->a.tab(7));return;}
  if(i==1){Class<?> c=Class.forName("sk.jakub.cerberus.Core");Method m=c.getDeclaredMethod("byId",String.class);m.setAccessible(true);Object pc=m.invoke(null,"pc");Method pcCard=a.base.getDeclaredMethod("providerCard",pc.getClass());pcCard.setAccessible(true);View v=(View)pcCard.invoke(a,pc);style(v);new Models(this).form((LinearLayout)v,sk.jakub.cerberus.Core.byId("pc"));body.addView(v);return;}
- if(i==5){info(body,"Čo by mal Cerberus zvládnuť lepšie? Návrh môžeš zdieľať cez aplikáciu podľa vlastného výberu.");row(group(body),5,"Zdieľať návrh","",()->a.startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"Cerberus 3.7.2 – môj návrh na zlepšenie: "),"Zdieľať návrh")));return;}
- if(i==6){info(body,"CERBERUS   /   3.7.2\n\nHlasový asistent pre Android\nAutor nápadu · Jakub\n\nŤukni na jadro a polož otázku. Počas odpovede ho ďalším ťuknutím stíšiš. Pre hlasový vstup povoľ mikrofón. Dostupnosť slovenčiny závisí od hlasového systému telefónu.\n\nVlastný model sa zobrazuje ako častice z vrcholov súboru OBJ bez materiálov a textúr.");return;}
+ if(i==5){info(body,"Čo by mal Cerberus zvládnuť lepšie? Návrh môžeš zdieľať cez aplikáciu podľa vlastného výberu.");row(group(body),5,"Zdieľať návrh","",()->a.startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"Cerberus 4.0.2 – môj návrh na zlepšenie: "),"Zdieľať návrh")));return;}
+ if(i==6){info(body,"CERBERUS   /   4.0.2\n\nHlasový asistent pre Android\nAutor nápadu · Jakub\n\nŤukni na jadro a polož otázku. Počas odpovede ťukni na mikrofón, ak chceš hovoriť, alebo na STOP, ak ju chceš ukončiť. Pre hlasový vstup povoľ mikrofón. Dostupnosť slovenčiny závisí od hlasového systému telefónu.\n\nVlastný model sa zobrazuje ako častice z vrcholov súboru OBJ bez materiálov a textúr.");return;}
  ScrollView s=(ScrollView)call("settingsScreen");ViewGroup list=(ViewGroup)s.getChildAt(0);LinearLayout part=(LinearLayout)list.getChildAt(i);list.removeView(part);part.removeViewAt(0);
  
  style(part);part.setBackground(box(card,20));body.addView(part,-1,-2);
- if(i==2)row(group(body),2,"Vyskúšať hlas","",()->a.sample());
+ if(i==2){row(group(body),2,"Vyskúšať hlas","",()->a.sample());
+ LinearLayout liveGroup=group(body);
+ Switch liveSwitch=new Switch(a);liveSwitch.setText("Live Voice · automaticky počúvať po odpovedi");liveSwitch.setTextColor(-1);liveSwitch.setChecked(a.prefs.getBoolean("liveVoice402",true));liveSwitch.setOnCheckedChangeListener((w,x)->{a.prefs.edit().putBoolean("liveVoice402",x).apply();if(a.live!=null)a.live.stop();});liveGroup.addView(liveSwitch);
+ Switch interrupt=new Switch(a);interrupt.setText("Experimentálne · prerušenie vlastným hlasom");interrupt.setTextColor(-1);interrupt.setChecked(a.prefs.getBoolean("barge402",false));interrupt.setOnCheckedChangeListener((w,x)->a.prefs.edit().putBoolean("barge402",x).apply());liveGroup.addView(interrupt);
+ Switch confirm=new Switch(a);confirm.setText("Pred odoslaním skontrolovať rozpoznanú reč");confirm.setTextColor(-1);confirm.setChecked(a.prefs.getBoolean("confirmVoice402",false));confirm.setOnCheckedChangeListener((w,x)->a.prefs.edit().putBoolean("confirmVoice402",x).apply());liveGroup.addView(confirm);
+ info(liveGroup,"Počas hlasovej relácie môže mikrofón počúvať aj pri odpovedi. Vyžaduje kompatibilné potlačenie ozveny; môže zachytiť hlas asistenta. Tlačidlom ■ ukončíš reláciu alebo úlohu.");
+ }
  }
  void style(View v){
  if(v instanceof Button){Button b=(Button)v;boolean active=b.getCurrentTextColor()==-1;

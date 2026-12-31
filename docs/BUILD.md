@@ -1,13 +1,13 @@
 # Zostavenie, testy a aktualizácie Androidu
 
-## Východisková verzia 4.0.1
+## Východisková verzia 4.0.2
 
 - Package: sk.jakub.cerber3d
-- versionName: 4.0.1
-- versionCode: 31
+- versionName: 4.0.2
+- versionCode: 32
 - Android min API 26, compile/target API 34
 - Overený podpisový certifikát SHA-256: d7386dbfc527fbeb368a16f2f57cffc4173ef96449a8fd0752512f1114650914
-- Publikované APK: apk/Cerberus-4.0.1-3D.apk, jeho kontrolný súčet je v SHA256SUMS.
+- Publikované APK: apk/Cerberus-4.0.2-3D.apk, jeho kontrolný súčet je v SHA256SUMS.
 
 Projekt nie je úplný pôvodný Android/Gradle projekt. Obsahuje dostupný Java kód nadstavby, rozhrania pre pôvodný DEX, patch pôvodného DEX a zostavovacie skripty. Pôvodný APK 3.2 obsahuje zvyšné triedy, manifest a zdroje, ktoré nie je možné zostaviť z týchto Java súborov samostatne. Súbory v stub/ sú rozhrania na kompiláciu, nie plnohodnotná implementácia API.
 
@@ -20,7 +20,7 @@ Projekt nie je úplný pôvodný Android/Gradle projekt. Obsahuje dostupný Java
 | Heslo | CERBERUS_PASSWORD | Prístup k podpisovému úložisku |
 
 Presný SHA-256 pôvodného APK: `3188465637c2be40246ffdfb24230f185dabc906a8be5440f59aa254ccf0c89c`.
-Publikovaný APK 4.0.1 sa nesmie zameniť za pôvodný APK 3.2. Patch obsahuje adresy pôvodných inštrukcií a kontroluje konkrétny vstup. Pôvodný APK nebol zverejnený. Získaj verifikovanú súkromnú kópiu od vlastníka projektu. Ak chýba, testy a vývoj nadstavby sú možné, kompletné zostavenie je blokované.
+Publikovaný APK 4.0.2 sa nesmie zameniť za pôvodný APK 3.2. Patch obsahuje adresy pôvodných inštrukcií a kontroluje konkrétny vstup. Pôvodný APK nebol zverejnený. Získaj verifikovanú súkromnú kópiu od vlastníka projektu. Ak chýba, testy a vývoj nadstavby sú možné, kompletné zostavenie je blokované.
 
 API kľúče používateľov na zostavenie netreba. Zakladateľ musí uchovať pôvodný podpisový kľúč v bezpečnej súkromnej zálohe. Ak zostavíš APK s iným kľúčom, Android ho nepovolí ako aktualizáciu existujúcej aplikácie.
 
@@ -39,7 +39,7 @@ Polož súkromný vstup APK do upload/. Nastav CERBERUS_STORE a CERBERUS_PASSWOR
 
 ```bash
 bash build.sh
-tc/sdk/build-tools/34.0.0/apksigner verify --print-certs dist/Cerberus-4.0.1-3D.apk
+tc/sdk/build-tools/34.0.0/apksigner verify --print-certs dist/Cerberus-4.0.2-3D.apk
 ```
 
 Výsledok je v dist/. Zostavenie s rovnakým podpisom bolo overené v pracovnom prostredí. SHA-256 výsledného APK sa môže pri opakovanom zostavení zmeniť v dôsledku metadát archívu; kompatibilitu podpisu posudzuj podľa certifikátu, názvu balíka a versionCode.
@@ -65,7 +65,7 @@ Súbory a heslá sa v logoch nesmú zobrazovať. Podpisovanie je určené výlu�
 
 ## Postup vydania novej verzie
 
-1. Vychádzaj z posledného commitu main; vytvor pracovnú vetvu a zachovaj zdroje 4.0.1.
+1. Vychádzaj z posledného commitu main; vytvor pracovnú vetvu a zachovaj zdroje 4.0.2.
 2. Pridaj regresné testy a rozšírenia. Znovu spusti tests.sh.
 3. Aktualizuj versionName, versionCode a výstupný názov v build.sh. Manifest patch pracuje s päťznakovou verziou (napr. 4.0.2) a pevnými hodnotami z pôvodného APK. Pri zmene formátu verzie uprav patch a over aapt dump badging.
 4. Vykonaj zostavenie s presným vstupom. Over podpis, zipalign, integritu ZIP a obsah oboch DEX. Zachovaj rovnaký package a vyšší versionCode.

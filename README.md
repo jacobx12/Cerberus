@@ -1,14 +1,22 @@
 # Cerberus
 
-Hlasový AI asistent pre Android so slovenským rozhraním. Verzia **4.0.1** podporuje spoločnú prácu viacerých modelov, vyhľadávanie cez Tavily a Google Search a sledovanie času jednotlivých úloh.
+Hlasový AI asistent pre Android so slovenským rozhraním. Verzia **4.0.2** podporuje spoločnú prácu viacerých modelov, vyhľadávanie cez Tavily a Google Search a sledovanie času jednotlivých úloh.
 
 ## Inštalácia
 
-[Stiahnuť testovacie APK 4.0.1](https://raw.githubusercontent.com/jacobx12/Cerberus/main/apk/Cerberus-4.0.1-3D.apk) · [SHA-256](SHA256SUMS)
+[Stiahnuť testovacie APK 4.0.2](https://raw.githubusercontent.com/jacobx12/Cerberus/main/apk/Cerberus-4.0.2-3D.apk) · [SHA-256](SHA256SUMS)
 
-Android 8 alebo novší. Balík `sk.jakub.cerber3d`, kód verzie 31. APK má testovací podpis. Na aktualizáciu existujúcej inštalácie je potrebný rovnaký podpis.
+Android 8 alebo novší. Balík `sk.jakub.cerber3d`, kód verzie 32. APK má testovací podpis. Na aktualizáciu existujúcej inštalácie je potrebný rovnaký podpis.
 
 V nastaveniach **AI a kľúče** zadaj vlastné prístupy. Test modelu overuje chat. Google Search a Tavily majú samostatné testy. Volania môžu čerpať kredit. Voliteľná záloha pošle otázku, kontext a výsledky Tavily do OpenRoutera. Zastavenie zahodí odpoveď, poskytovateľ môže už prijaté volanie účtovať. Čitateľnú zálohu kľúčov nezverejňuj.
+
+## Live Voice a Web Engine (4.0.2)
+
+- Mikrofón otvorí hlasovú reláciu v aplikácii. Po odpovedi sa automaticky vráti k počúvaniu; STOP ukončí reláciu, hlas aj čakajúcu úlohu. Ťuknutie na mikrofón pri odpovedi preruší reč a začne nový vstup. Pri nízkej dostupnej dôvere zobrazuje kontrolu prepisu; všetky prepisy možno kontrolovať prepínačom.
+- Hlas a jazyk: vypnuteľný Live Voice, voliteľné auto-prerušenie hlasom (experimentálne, iba v popredí, vyžaduje funkčné AEC), voliteľné potvrdenie prepisu. Keď SpeechRecognizer nie je dostupný, využije sa pôvodný systémový dialóg. Android rozpoznávač rozhoduje, kedy je výpoveď skončená. Pri prerušení ozvenou sa začiatok vety môže stratiť.
+- AI a kľúče: existujúce Tavily a Google, voliteľná vlastná HTTPS inštancia SearXNG s JSON API (test pred uložením), priame čítanie verejného textu/HTML bez Tavily kľúča. SearXNG získa úryvky, zvolený model Úlohy ich vyhodnotí. Povedz „prečítaj zdroj 1“ alebo pošli verejnú HTTPS adresu a žiadosť o prečítanie.
+- SearXNG je metavyhľadávač, nie súčasť APK. Vyžaduje nasadený server; bez neho sú k dispozícii doterajšie vyhľadávacie služby. [Nastavenie SearXNG](docs/WEB-ENGINE.md).
+- Opravené preklepy a vety typu „nájdi na internete“ – zachovajú predchádzajúcu tému, prípadne si vypýtajú jej spresnenie. Aktuálne otázky nemajú potichu prejsť na obyčajný model bez vyhľadávania.
 
 ## Zostavenie
 

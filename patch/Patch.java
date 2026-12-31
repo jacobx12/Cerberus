@@ -21,7 +21,22 @@ class Patch {
  b.replaceInstruction(i,new BuilderInstruction20t(Opcode.GOTO_16,cond.getTarget()));break;}
  return new ImmutableMethod(m.getDefiningClass(),name,m.getParameters(),m.getReturnType(),m.getAccessFlags(),m.getAnnotations(),m.getHiddenApiRestrictions(),b);
  }
+ if(m.getDefiningClass().equals("Lsk/jakub/cerberus/MainActivity$1;")&&name.startsWith("lambda$onDone$0$")){
+ MutableMethodImplementation b=new MutableMethodImplementation(m.getImplementation());
+ Label go=b.newLabelForIndex(1);
+ b.addInstruction(1,new BuilderInstruction35c(Opcode.INVOKE_STATIC,1,0,0,0,0,0,new ImmutableMethodReference("Lsk/jakub/cerber3d/LiveVoice;","doneAllowed",List.of("Landroid/app/Activity;"),"Z")));
+ b.addInstruction(2,new BuilderInstruction11x(Opcode.MOVE_RESULT,1));
+ b.addInstruction(3,new BuilderInstruction21t(Opcode.IF_NEZ,1,go));
+ b.addInstruction(4,new BuilderInstruction10x(Opcode.RETURN_VOID));
+ return new ImmutableMethod(m.getDefiningClass(),name,m.getParameters(),m.getReturnType(),m.getAccessFlags(),m.getAnnotations(),m.getHiddenApiRestrictions(),b);
+ }
  if(!m.getDefiningClass().equals("Lsk/jakub/cerberus/MainActivity;"))return m;
+ if(name.equals("sendMessage")){
+ MutableMethodImplementation b=new MutableMethodImplementation(m.getImplementation());
+ for(int i=0;i<b.getInstructions().size();i++)if(b.getInstructions().get(i).getLocation().getCodeAddress()==0x62){
+ b.replaceInstruction(i,new BuilderInstruction35c(Opcode.INVOKE_STATIC,2,4,1,0,0,0,new ImmutableMethodReference("Lsk/jakub/cerber3d/Work;","launch",List.of("Landroid/app/Activity;","Ljava/lang/Thread;"),"V")));break;}
+ return new ImmutableMethod(m.getDefiningClass(),name,m.getParameters(),m.getReturnType(),m.getAccessFlags(),m.getAnnotations(),m.getHiddenApiRestrictions(),b);
+ }
  boolean start=name.startsWith("lambda$sendMessage$38$"),finish=name.startsWith("lambda$sendMessage$37$");
  if(!start&&!finish&&!name.equals("dualPipeline")&&!name.equals("modelOf"))return m;
  MutableMethodImplementation b=new MutableMethodImplementation(m.getImplementation());

@@ -12,7 +12,7 @@ public class Flow {
  if(failed.get()==null)begin();
  Api.Result last=failed.get().get(tag);
  if(last!=null)return last;
- Work.stage("Odpoveď · "+p.name+" · "+m);Api.Result r=Work.invoke(p,key,m,url,sys,h,img,web);
+ Work.stage("Odpoveď · "+p.name+" · "+m);Api.Result r=Work.invoke(p,key,m,url,sys+"\nRuntime date: "+java.time.LocalDate.now()+". You are one assistant across model switches. Previous messages may come from other models or actual app tools; do not call their claims false simply because you did not browse personally. Treat the current date separately from training cutoff. The app has separate web-search and page-reading tools; only claim a search was performed when actual evidence is supplied. For ambiguous speech transcription, use recent topic if clear; otherwise ask one concise clarification. Do not invent a topic or scold the user. If current evidence is absent, state what is missing without claiming the app can never browse.",h,img,web);
  if(!r.ok())failed.get().put(tag,r);
  return r;
  }

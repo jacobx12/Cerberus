@@ -7,24 +7,29 @@ import java.util.concurrent.*;
 import sk.jakub.cerberus.Api;
 import sk.jakub.cerberus.Core;
 public class Work extends TimerState {
+ static final java.util.concurrent.ConcurrentHashMap<Thread,Work> queued=new java.util.concurrent.ConcurrentHashMap<>();
  static final ThreadLocal<Work> local=new ThreadLocal<>();
  final MainActivity a;final String chat;
  volatile FutureTask<?> pending;
  volatile SearchData extra;
  static long now(){return SystemClock.elapsedRealtime();}
  Work(MainActivity a,String chat){super(now());this.a=a;this.chat=chat;}
+ public static void launch(Activity act,Thread thread){
+ if(act instanceof MainActivity){MainActivity a=(MainActivity)act;Work w=new Work(a,a.getSharedPreferences("cerberus",0).getString("currentChat","hlavny"));a.work=w;queued.put(thread,w);}
+ thread.start();
+ }
  static void begin(MainActivity a,String chat){
- Work w=new Work(a,chat);local.set(w);a.work=w;
+ Work w=queued.remove(Thread.currentThread());if(w==null){w=new Work(a,chat);a.work=w;}local.set(w);
  }
  boolean valid(){return !stopped&&a.work==this&&!a.isDestroyed()&&chat.equals(a.getSharedPreferences("cerberus",0).getString("currentChat","hlavny"));}
  static boolean cancelled(){Work w=local.get();return w!=null&&!w.valid();}
  static void stage(String text){Work w=local.get();if(w!=null)w.step(text,now());}
  static String live(MainActivity a){Work w=a.work;return w==null?"Pripravujem…":w.live(now());}
+ static void stop(MainActivity a){Work w=a.work;if(w!=null){w.stopped=true;FutureTask<?> f=w.pending;if(f!=null)f.cancel(true);}a.work=null;}
  static void controls(MainActivity a){
  Work w=a.work;if(w==null)return;
  AlertDialog dialog=new AlertDialog.Builder(a).setTitle("Priebeh úlohy").setMessage(w.detail(now())+"\n\nPo zastavení sa odpoveď zahodí. Odoslané volanie môže byť účtované.").setNegativeButton("Späť",null).setPositiveButton("Zastaviť",(d,i)->{
- if(a.work!=w)return;w.stopped=true;FutureTask<?> f=w.pending;if(f!=null)f.cancel(true);
- a.work=null;a.field("orbState",0);a.field("speakReply",false);a.runAction("buildUi");
+ if(a.work!=w)return;a.stopAll();
  }).show();
  android.view.View root=dialog.getWindow().getDecorView();
  root.post(new Runnable(){public void run(){
