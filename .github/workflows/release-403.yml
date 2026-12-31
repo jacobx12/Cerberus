@@ -1,0 +1,37 @@
+name: Publish Cerberus 4.0.3
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-403.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a675d70bea5f90328b85e4564638d9ede4b8cb98
+          persist-credentials: false
+      - name: Verify APK and publish v4.0.3
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd apk
+          file=Cerberus-4.0.3-3D.apk
+          echo "2cc12c727019006773a0db888831fea20c1cac02f3e6868f4c5ab77f1fe28fb0  $file" > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          cat > notes.md <<'END'
+          ## Mobilný web bez PC
+          V časti **AI a kľúče** zapni **Mobilný web** a otestuj správy. Telefón spracuje päť RSS kanálov BBC. Pri hľadaní pojmov používa DuckDuckGo a Wikipédiu. Úryvky fungujú bez kľúča. Voliteľné zhrnutie cez OpenRouter Free vyžaduje vlastný kľúč a podlieha limitom.
+
+          Podrž **Web** v chate, otvor Google a vybraný článok zdieľaj do Cerberusu. Odkaz sa vloží do konceptu.
+
+          ## Inštalácia
+          Stiahni **Cerberus-4.0.3-3D.apk** v časti Assets. Android 8 alebo novší, versionCode 33, rovnaký testovací podpis ako 4.0.2. SHA-256 nájdeš v SHA256SUMS.
+
+          Lokálne testy a overenie podpisu prešli. Živé zdroje a správanie na fyzickom telefóne ešte vyžadujú overenie. Správy sú primárne v angličtine a rozsah zdrojov je obmedzený.
+          END
+          gh release create v4.0.3 "$file" SHA256SUMS --target a675d70bea5f90328b85e4564638d9ede4b8cb98 --title "Cerberus 4.0.3 – Mobilný web pre Android" --notes-file notes.md
+          gh release view v4.0.3 --json assets,url,isDraft --jq '{url,isDraft,files:[.assets[].name]}'
