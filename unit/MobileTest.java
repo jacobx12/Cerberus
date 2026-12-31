@@ -17,5 +17,10 @@ class MobileTest{
  ok(MobileWeb.parse("<rss>"+item.replace("Thu","???")+"</rss>").isEmpty());
  try{MobileWeb.parse("<!DOCTYPE x><rss/>");throw new AssertionError();}catch(java.io.IOException e){n++;}
  ok(!MobileWeb.select(hits,"Mars",true,now).ok());
+ ok(MobileWeb.subject("Aké sú aktuálne správy zo sveta?").isEmpty());
+ ok(MobileWeb.subject("Prečítaj mi dnešné správy o Kube").equals("kube"));
+ ok(Tavily.extract("https://example.org/article"));
+ ok(Tavily.extract("Čítaj https://example.org/article"));
+ ok(!Tavily.needs("Čítaj https://example.org/article bez internetu",true));
  System.out.println("Mobile "+n+" OK");
  }}
