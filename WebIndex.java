@@ -14,6 +14,9 @@ class WebIndex {
  static String searchUrl(String base,String q)throws Exception{return endpoint(base)+"/search?format=json&q="+URLEncoder.encode(q,"UTF-8");}
  static Tavily.Result parse(String raw,String focus,String date){
   Tavily.Result r=new Tavily.Result();r.status=200;
+  if(raw.trim().startsWith("<")){
+   r.error="Server vrátil stránku namiesto JSON. Skús mobilný web.";return r;
+  }
   try{for(JsonElement item:SearchData.arr(JsonParser.parseString(raw).getAsJsonObject(),"results")){
    if(!item.isJsonObject())continue;JsonObject h=item.getAsJsonObject();
    String url=Tavily.publicUrl(SearchData.string(h,"url")),title=Tavily.safe(SearchData.string(h,"title")),chunk=Tavily.safe(SearchData.string(h,"content"));
