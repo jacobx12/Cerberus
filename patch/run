@@ -1,6 +1,7 @@
+#!/usr/bin/env bash
 set -e
 CP=patch:$(echo tc/jars/{smali-dexlib*,guava*,failureaccess*,jsr305*}.jar | tr " " ":")
 tc/jdk/bin/javac -proc:none -cp "$CP" patch/Patch.java
 java -cp "$CP" Patch
-tc/sdk/build-tools/*/dexdump -d base.dex >newdump
+tc/sdk/build-tools/34.0.0/dexdump -d base.dex >newdump
 grep -a 'Flow;' newdump |cut -c48-148

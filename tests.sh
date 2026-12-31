@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 set -e
 mkdir -p unit/out
 tc/jdk/bin/javac -cp tc/sdk/platforms/android-34/android.jar -d stub stub/*.java

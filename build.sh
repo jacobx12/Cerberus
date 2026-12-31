@@ -1,4 +1,8 @@
-set -e
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+echo "3188465637c2be40246ffdfb24230f185dabc906a8be5440f59aa254ccf0c89c  upload/Cerberus-3.2.apk" | sha256sum -c -
+sha256sum -c dependencies.sha256
 mkdir -p classes dex
 unzip -p upload/Cerberus-3.2.apk classes.dex >orig.dex
 bash patch/run
@@ -38,4 +42,4 @@ mkdir -p dist
 out=dist/Cerberus-4.0.1-3D.apk
 "$B/apksigner" sign --ks "${CERBERUS_STORE:?}" --ks-pass env:CERBERUS_PASSWORD --out "$out" aligned.apk
 "$B/apksigner" verify --verbose "$out"
-"$B/aapt" dump badging "$out"|head -12
+"$B/aapt" dump badging "$out"|sed -n '1,12p'

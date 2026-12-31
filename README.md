@@ -21,3 +21,12 @@ Tento repozitár obsahuje zdroje rozšírení, úpravy DEX a testy. Pôvodná č
 5. Nastav premennú CERBERUS_STORE na cestu k vlastnému podpisovému úložisku s jedným kľúčom a CERBERUS_PASSWORD na heslo. Spusti `bash build.sh`. Výsledok bude v `dist/`.
 
 [História zmien](CHANGELOG.md) · [Plán vývoja](ROADMAP.md)
+
+## Pre ďalšieho vývojára
+
+- [Kompletné pokyny pre vývoj (AGENTS.md)](AGENTS.md)
+- [Architektúra, známe chyby a regresné scenáre](docs/DEVELOPMENT.md)
+- [Automatizované zostavenie, súkromné vstupy a správa podpisu](docs/BUILD.md)
+- [GitHub Actions](https://github.com/jacobx12/Cerberus/actions)
+
+Automatická inštalácia nástrojov: `bash scripts/setup-toolchain.sh`. Verzie závislostí sú overované cez `dependencies.sha256`. Verejný repozitár neobsahuje pôvodný APK 3.2 ani podpisový kľúč, preto bez ich súkromnej konfigurácie prebehne iba testovacia časť CI.

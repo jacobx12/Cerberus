@@ -1,0 +1,93 @@
+name: Cerberus Android
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Prepare build tools
+        run: bash scripts/setup-toolchain.sh
+      - name: Run Java regression checks
+        run: bash tests.sh
+      - name: Verify published APK fingerprint
+        run: sha256sum -c SHA256SUMS
+
+  build:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check private input configuration
+        id: config
+        env:
+          BASE_URL: ${{ secrets.CERBERUS_BASE_APK_URL }}
+          KEYSTORE_B64: ${{ secrets.CERBERUS_KEYSTORE_BASE64 }}
+          CERBERUS_PASSWORD: ${{ secrets.CERBERUS_PASSWORD }}
+        run: |
+          if [[ -n "$BASE_URL" && -n "$KEYSTORE_B64" && -n "$CERBERUS_PASSWORD" ]]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Signed build requires private inputs. See docs/BUILD.md."
+            if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then exit 1; fi
+          fi
+      - uses: actions/checkout@v4
+        if: steps.config.outputs.ready == 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        if: steps.config.outputs.ready == 'true'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Prepare build tools
+        if: steps.config.outputs.ready == 'true'
+        run: bash scripts/setup-toolchain.sh
+      - name: Rebuild and sign APK
+        if: steps.config.outputs.ready == 'true'
+        env:
+          BASE_URL: ${{ secrets.CERBERUS_BASE_APK_URL }}
+          KEYSTORE_B64: ${{ secrets.CERBERUS_KEYSTORE_BASE64 }}
+          CERBERUS_PASSWORD: ${{ secrets.CERBERUS_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p upload
+          keyfile="$(mktemp "$RUNNER_TEMP/cerberus.XXXXXX.jks")"
+          trap 'rm -f "$keyfile" upload/Cerberus-3.2.apk' EXIT
+          curl --fail --silent --location --proto '=https' --proto-redir '=https' --retry 2 --max-time 120 --output upload/Cerberus-3.2.apk "$BASE_URL"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$keyfile"
+          unset KEYSTORE_B64 BASE_URL
+          export CERBERUS_STORE="$keyfile"
+          bash build.sh
+          unset CERBERUS_PASSWORD
+          public_cert="$(tc/sdk/build-tools/34.0.0/apksigner verify --print-certs apk/Cerberus-4.0.1-3D.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+          built_cert="$(tc/sdk/build-tools/34.0.0/apksigner verify --print-certs dist/*.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+          test -n "$public_cert" && test "$public_cert" = "$built_cert"
+          sha256sum dist/*.apk > dist/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: steps.config.outputs.ready == 'true'
+        with:
+          name: cerberus-android
+          path: |
+            dist/*.apk
+            dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14

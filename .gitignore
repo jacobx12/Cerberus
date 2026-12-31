@@ -12,3 +12,8 @@ unit/out/
 .env*
 /*.apk
 newdump
+*.p12
+*.pfx
+*.pem
+*.key
+*.tmp
