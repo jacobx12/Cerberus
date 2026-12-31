@@ -22,5 +22,13 @@ class TopicTest {
  check(!Tavily.needs("Pokračuj bez webu",true));
  h.add(new Msg("user","Napíš mi báseň"));h.add(new Msg("assistant","Báseň"));check(!Topic.resolve(first,h,d).prior);
  check(!Topic.resolve("Zhrň https://example.org",h,d).follow);
+ h=h.subList(0,2);
+ h.get(1).text+="  ";
+ check(Topic.resolve("Prečítaj mi prvý článok",h,d).url.equals("https://example.org/a"));
+ check(Topic.resolve("Otvor druhý zdroj",h,d).url.equals("https://example.org/b"));
+ check(Topic.resolve("Čo ešte o tom vieš?",h,d).query.equals(root));
+ check(!Topic.resolve("Prečítaj článok",h,d).error.isEmpty());
+ d.links.remove("https://example.org/b");
+ check(Topic.resolve("Prečítaj ten článok",h,d).url.equals("https://example.org/a"));
  System.out.println("Topic "+n+" OK");
  }}
